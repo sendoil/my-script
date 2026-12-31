@@ -1,1 +1,574 @@
-(function()%7Bvar%20NB_RE%20%3D%20%2F%5C%2Fnotebook%5C%2F(%5B0-9a-f-%5D%7B36%7D)%2F%3B%0Avar%20HOST_ID%20%3D%20'nbt-host'%3B%0Avar%20RPC_PATH%20%3D%20'%2F_%2FLabsTailwindUi%2Fdata%2Fbatchexecute'%3B%0Avar%20WORKERS%20%3D%203%3B%0Avar%20old%20%3D%20document.getElementById(HOST_ID)%3B%0Aif%20(old)%20old.remove()%3B%0Avar%20host%20%3D%20document.createElement('div')%3B%0Ahost.id%20%3D%20HOST_ID%3B%0Ahost.style.cssText%20%3D%20'position%3Afixed%3Btop%3A16px%3Bright%3A16px%3Bz-index%3A2147483647%3B'%3B%0Adocument.body.appendChild(host)%3B%0Avar%20root%20%3D%20host.attachShadow(%7B%20mode%3A%20'open'%20%7D)%3B%0Afunction%20el(tag%2C%20cls%2C%20text)%20%7B%0A%20%20%20%20var%20e%20%3D%20document.createElement(tag)%3B%0A%20%20%20%20if%20(cls)%20e.className%20%3D%20cls%3B%0A%20%20%20%20if%20(text%20!%3D%20null)%20e.textContent%20%3D%20text%3B%0A%20%20%20%20return%20e%3B%0A%7D%0Avar%20css%20%3D%20el('style')%3B%0Acss.textContent%20%3D%20%5B%0A%20%20%20%20'%3Ahost%7Ball%3Ainitial%7D'%2C%0A%20%20%20%20'.panel%7Bbox-sizing%3Aborder-box%3Bwidth%3A420px%3Bmax-width%3Acalc(100vw%20-%2032px)%3Bmax-height%3Acalc(100vh%20-%2032px)%3Boverflow%3Aauto%3B'%2C%0A%20%20%20%20'background%3A%23FFFFFF%3Bcolor%3A%2315191C%3Bborder%3A1px%20solid%20%23E1E5E7%3Bborder-radius%3A8px%3Bbox-shadow%3A0%208px%2024px%20rgba(21%2C25%2C28%2C.16)%3B'%2C%0A%20%20%20%20'font%3A14px%2F1.6%20Pretendard%2C%22Apple%20SD%20Gothic%20Neo%22%2C%22Malgun%20Gothic%22%2Csystem-ui%2Csans-serif%3Bpadding%3A16px%3Bdisplay%3Agrid%3Bgap%3A10px%7D'%2C%0A%20%20%20%20'.head%7Bdisplay%3Aflex%3Balign-items%3Acenter%3Bjustify-content%3Aspace-between%3Bgap%3A8px%7D'%2C%0A%20%20%20%20'.ttl%7Bfont-size%3A15px%3Bfont-weight%3A700%7D'%2C%0A%20%20%20%20'button%7Bfont%3Ainherit%3Bfont-size%3A13px%3Bline-height%3A1.4%3Bpadding%3A6px%2012px%3Bborder-radius%3A6px%3Bborder%3A1px%20solid%20%23E1E5E7%3B'%2C%0A%20%20%20%20'background%3A%23FFFFFF%3Bcolor%3A%2315191C%3Bcursor%3Apointer%3Bwhite-space%3Anowrap%7D'%2C%0A%20%20%20%20'button%3Ahover%7Bborder-color%3A%238A939A%7D'%2C%0A%20%20%20%20'button.go%7Bbackground%3A%23059669%3Bborder-color%3A%23059669%3Bcolor%3A%23FFFFFF%3Bfont-weight%3A600%7D'%2C%0A%20%20%20%20'button%3Adisabled%7Bopacity%3A.45%3Bcursor%3Adefault%7D'%2C%0A%20%20%20%20'button%3Afocus-visible%7Boutline%3A2px%20solid%20%23059669%3Boutline-offset%3A2px%7D'%2C%0A%20%20%20%20'input%5Btype%3Dcheckbox%5D%7Bflex%3Anone%3Bwidth%3A14px%3Bheight%3A14px%3Bmargin%3A0%3Baccent-color%3A%23059669%3Bcursor%3Apointer%7D'%2C%0A%20%20%20%20'.nb%7Bmargin%3A0%3Bfont-weight%3A600%3Bword-break%3Akeep-all%7D'%2C%0A%20%20%20%20'.msg%7Bmargin%3A0%3Bcolor%3A%2348515A%7D'%2C%0A%20%20%20%20'.msg.bad%7Bcolor%3A%23B42318%7D'%2C%0A%20%20%20%20'.list%7Bmargin%3A0%3Blist-style%3Anone%3Bdisplay%3Agrid%3Bgap%3A2px%3Bmax-height%3A220px%3Boverflow%3Aauto%3Bborder%3A1px%20solid%20%23E1E5E7%3Bborder-radius%3A6px%3Bpadding%3A6px%208px%7D'%2C%0A%20%20%20%20'.list%20li%7Bdisplay%3Aflex%3Bgap%3A8px%3Balign-items%3Acenter%3Bfont-size%3A12.5px%3Bmin-width%3A0%7D'%2C%0A%20%20%20%20'.it%7Bdisplay%3Aflex%3Bgap%3A6px%3Balign-items%3Acenter%3Bflex%3A1%3Bmin-width%3A0%3Bcursor%3Apointer%7D'%2C%0A%20%20%20%20'.list%20li.off%20.t%7Bcolor%3A%238A939A%7D'%2C%0A%20%20%20%20'.list%20li.off%20.ic%7Bopacity%3A.5%7D'%2C%0A%20%20%20%20'.ic%7Bflex%3Anone%3Bdisplay%3Ainline-flex%3Balign-items%3Acenter%3Bjustify-content%3Acenter%3Bwidth%3A16px%3Bheight%3A16px%3Bcolor%3A%236F7880%7D'%2C%0A%20%20%20%20'.ic%20svg%7Bdisplay%3Ablock%7D'%2C%0A%20%20%20%20'.st%7Bflex%3Anone%3Bwidth%3A4.6em%3Bfont-weight%3A600%3Bcolor%3A%236F7880%7D'%2C%0A%20%20%20%20'.st.ok%7Bcolor%3A%23047857%7D.st.fail%7Bcolor%3A%23B42318%7D.st.load%7Bcolor%3A%235146C9%7D'%2C%0A%20%20%20%20'.t%7Bmin-width%3A0%3Boverflow%3Ahidden%3Btext-overflow%3Aellipsis%3Bwhite-space%3Anowrap%7D'%2C%0A%20%20%20%20'.pick%7Bdisplay%3Aflex%3Bgap%3A6px%2014px%3Bflex-wrap%3Awrap%3Balign-items%3Acenter%7D'%2C%0A%20%20%20%20'.grp%7Bdisplay%3Ainline-flex%3Bgap%3A6px%3Balign-items%3Acenter%3Bfont-size%3A13px%3Bcolor%3A%2348515A%3Bcursor%3Apointer%7D'%2C%0A%20%20%20%20'.out%7Bdisplay%3Agrid%3Bgap%3A8px%7D'%2C%0A%20%20%20%20'textarea%7Bbox-sizing%3Aborder-box%3Bwidth%3A100%25%3Bheight%3A180px%3Bresize%3Avertical%3Bfont%3A12px%2F1.5%20ui-monospace%2CConsolas%2Cmonospace%3B'%2C%0A%20%20%20%20'border%3A1px%20solid%20%23E1E5E7%3Bborder-radius%3A6px%3Bpadding%3A8px%3Bcolor%3A%2315191C%3Bbackground%3A%23F4F6F6%7D'%2C%0A%20%20%20%20'.row%7Bdisplay%3Aflex%3Bgap%3A8px%3Bflex-wrap%3Awrap%3Balign-items%3Acenter%7D'%2C%0A%20%20%20%20'select%7Bfont%3Ainherit%3Bfont-size%3A13px%3Bline-height%3A1.4%3Bpadding%3A5px%208px%3Bborder-radius%3A6px%3Bborder%3A1px%20solid%20%23E1E5E7%3Bbackground%3A%23FFFFFF%3Bcolor%3A%2315191C%3Bcursor%3Apointer%7D'%2C%0A%20%20%20%20'select%3Afocus-visible%7Boutline%3A2px%20solid%20%23059669%3Boutline-offset%3A2px%7D'%2C%0A%20%20%20%20'.sum%7Bfont-size%3A12.5px%3Bcolor%3A%2348515A%7D'%2C%0A%20%20%20%20'.note%7Bmargin%3A0%3Bfont-size%3A12.5px%3Bcolor%3A%2348515A%7D'%0A%5D.join('')%3B%0Aroot.appendChild(css)%3B%0Avar%20panel%20%3D%20el('div'%2C%20'panel')%3B%0Aroot.appendChild(panel)%3B%0Avar%20head%20%3D%20el('div'%2C%20'head')%3B%0Ahead.appendChild(el('strong'%2C%20'ttl'%2C%20'%EB%85%B8%ED%8A%B8%EB%B6%81%20%EC%A0%84%EC%82%AC%20%EB%B0%9B%EA%B8%B0'))%3B%0Avar%20closeBtn%20%3D%20el('button'%2C%20''%2C%20'%EB%8B%AB%EA%B8%B0')%3B%0AcloseBtn.type%20%3D%20'button'%3B%0AcloseBtn.onclick%20%3D%20function%20()%20%7B%20host.remove()%3B%20%7D%3B%0Ahead.appendChild(closeBtn)%3B%0Avar%20nbLine%20%3D%20el('p'%2C%20'nb'%2C%20'')%3B%0Avar%20msg%20%3D%20el('p'%2C%20'msg'%2C%20'%EB%85%B8%ED%8A%B8%EB%B6%81%20%EC%A0%95%EB%B3%B4%EB%A5%BC%20%EC%9D%BD%EB%8A%94%20%EC%A4%91%E2%80%A6')%3B%0Avar%20list%20%3D%20el('ol'%2C%20'list')%3B%0Avar%20pick%20%3D%20el('div'%2C%20'pick')%3B%0Avar%20out%20%3D%20el('div'%2C%20'out')%3B%0Apanel.appendChild(head)%3B%0Apanel.appendChild(nbLine)%3B%0Apanel.appendChild(msg)%3B%0Apanel.appendChild(list)%3B%0Apanel.appendChild(out)%3B%0Avar%20m%20%3D%20location.pathname.match(NB_RE)%3B%0Avar%20W%20%3D%20window.WIZ_global_data%20%7C%7C%20%7B%7D%3B%0Aif%20(!m%20%7C%7C%20!W.SNlM0e)%20%7B%0A%20%20%20%20msg.textContent%20%3D%20'%EB%85%B8%ED%8A%B8%EB%B6%81%20%ED%99%94%EB%A9%B4(notebook.google.com%2Fnotebook%2F%E2%80%A6)%EC%97%90%EC%84%9C%20%EB%88%8C%EB%9F%AC%20%EC%A3%BC%EC%84%B8%EC%9A%94.%20%EA%B7%B8%20%ED%99%94%EB%A9%B4%EC%9D%B8%EB%8D%B0%EB%8F%84%20%EC%9D%B4%20%EA%B8%80%EC%9D%B4%20%EB%B3%B4%EC%9D%B4%EB%A9%B4%20%EC%83%88%EB%A1%9C%EA%B3%A0%EC%B9%A8%ED%95%9C%20%EB%92%A4%20%EB%8B%A4%EC%8B%9C%20%EB%88%8C%EB%9F%AC%20%EC%A3%BC%EC%84%B8%EC%9A%94.'%3B%0A%20%20%20%20msg.className%20%3D%20'msg%20bad'%3B%0A%20%20%20%20list.remove()%3B%0A%20%20%20%20return%3B%0A%7D%0Avar%20NB%20%3D%20m%5B1%5D%3B%0Avar%20reqSeq%20%3D%20100000%20%2B%20Math.floor(Math.random()%20*%20800000)%3B%0Avar%20AUTHUSER%20%3D%20new%20URLSearchParams(location.search).get('authuser')%20%7C%7C%20(%2F%5E%5Cd%7B1%2C2%7D%24%2F.test(String(W.QrtxK))%20%3F%20String(W.QrtxK)%20%3A%20'')%3B%0Aasync%20function%20rpc(id%2C%20args)%20%7B%0A%20%20%20%20reqSeq%20%2B%3D%201%3B%0A%20%20%20%20var%20params%20%3D%20%7B%0A%20%20%20%20%20%20%20%20rpcids%3A%20id%2C%0A%20%20%20%20%20%20%20%20'source-path'%3A%20'%2Fnotebook%2F'%20%2B%20NB%2C%0A%20%20%20%20%20%20%20%20bl%3A%20W.cfb2h%20%7C%7C%20''%2C%0A%20%20%20%20%20%20%20%20'f.sid'%3A%20W.FdrFJe%20%7C%7C%20''%2C%0A%20%20%20%20%20%20%20%20hl%3A%20document.documentElement.lang%20%7C%7C%20'ko'%2C%0A%20%20%20%20%20%20%20%20_reqid%3A%20String(reqSeq)%2C%0A%20%20%20%20%20%20%20%20rt%3A%20'c'%0A%20%20%20%20%7D%3B%0A%20%20%20%20if%20(AUTHUSER)%20params.authuser%20%3D%20AUTHUSER%3B%0A%20%20%20%20var%20qs%20%3D%20new%20URLSearchParams(params)%3B%0A%20%20%20%20var%20body%20%3D%20new%20URLSearchParams(%7B%20'f.req'%3A%20JSON.stringify(%5B%5B%5Bid%2C%20JSON.stringify(args)%2C%20null%2C%20'generic'%5D%5D%5D)%2C%20at%3A%20W.SNlM0e%20%7D)%3B%0A%20%20%20%20var%20res%20%3D%20await%20fetch(RPC_PATH%20%2B%20'%3F'%20%2B%20qs.toString()%2C%20%7B%0A%20%20%20%20%20%20%20%20method%3A%20'POST'%2C%0A%20%20%20%20%20%20%20%20credentials%3A%20'include'%2C%0A%20%20%20%20%20%20%20%20headers%3A%20%7B%20'Content-Type'%3A%20'application%2Fx-www-form-urlencoded%3Bcharset%3DUTF-8'%2C%20'X-Same-Domain'%3A%20'1'%20%7D%2C%0A%20%20%20%20%20%20%20%20body%3A%20body%0A%20%20%20%20%7D)%3B%0A%20%20%20%20var%20text%20%3D%20await%20res.text()%3B%0A%20%20%20%20if%20(!res.ok)%20throw%20new%20Error('HTTP%20'%20%2B%20res.status)%3B%0A%20%20%20%20var%20lines%20%3D%20text.split('%5Cn')%3B%0A%20%20%20%20for%20(var%20i%20%3D%200%3B%20i%20%3C%20lines.length%3B%20i%2B%2B)%20%7B%0A%20%20%20%20%20%20%20%20if%20(lines%5Bi%5D.indexOf('%5B%5B')%20!%3D%3D%200)%20continue%3B%0A%20%20%20%20%20%20%20%20var%20arr%3B%0A%20%20%20%20%20%20%20%20try%20%7B%20arr%20%3D%20JSON.parse(lines%5Bi%5D)%3B%20%7D%20catch%20(e)%20%7B%20continue%3B%20%7D%0A%20%20%20%20%20%20%20%20for%20(var%20j%20%3D%200%3B%20j%20%3C%20arr.length%3B%20j%2B%2B)%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20var%20it%20%3D%20arr%5Bj%5D%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20if%20(it%20%26%26%20it%5B0%5D%20%3D%3D%3D%20'wrb.fr'%20%26%26%20it%5B1%5D%20%3D%3D%3D%20id)%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20if%20(!it%5B2%5D)%20throw%20new%20Error('%EB%B9%88%20%EC%9D%91%EB%8B%B5')%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20return%20JSON.parse(it%5B2%5D)%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%7D%0A%20%20%20%20throw%20new%20Error('%EC%9D%91%EB%8B%B5%EC%9D%84%20%EC%9D%BD%EC%A7%80%20%EB%AA%BB%ED%95%A8')%3B%0A%7D%0Afunction%20findUrl(x%2C%20depth)%20%7B%0A%20%20%20%20if%20(typeof%20x%20%3D%3D%3D%20'string')%20return%20%2F%5Ehttps%3F%3A%5C%2F%5C%2F%2F.test(x)%20%3F%20x%20%3A%20''%3B%0A%20%20%20%20if%20(!Array.isArray(x)%20%7C%7C%20depth%20%3E%203)%20return%20''%3B%0A%20%20%20%20for%20(var%20i%20%3D%200%3B%20i%20%3C%20x.length%3B%20i%2B%2B)%20%7B%0A%20%20%20%20%20%20%20%20var%20u%20%3D%20findUrl(x%5Bi%5D%2C%20depth%20%2B%201)%3B%0A%20%20%20%20%20%20%20%20if%20(u)%20return%20u%3B%0A%20%20%20%20%7D%0A%20%20%20%20return%20''%3B%0A%7D%0Afunction%20readNotebook(data)%20%7B%0A%20%20%20%20var%20top%20%3D%20(data%20%26%26%20data%5B0%5D)%20%7C%7C%20%5B%5D%3B%0A%20%20%20%20var%20raw%20%3D%20Array.isArray(top%5B1%5D)%20%3F%20top%5B1%5D%20%3A%20%5B%5D%3B%0A%20%20%20%20var%20sources%20%3D%20%5B%5D%3B%0A%20%20%20%20raw.forEach(function%20(s)%20%7B%0A%20%20%20%20%20%20%20%20var%20id%20%3D%20s%20%26%26%20s%5B0%5D%20%26%26%20s%5B0%5D%5B0%5D%3B%0A%20%20%20%20%20%20%20%20if%20(!id)%20return%3B%0A%20%20%20%20%20%20%20%20var%20meta%20%3D%20Array.isArray(s%5B2%5D)%20%3F%20s%5B2%5D%20%3A%20%5B%5D%3B%0A%20%20%20%20%20%20%20%20var%20yt%20%3D%20Array.isArray(meta%5B5%5D)%20%26%26%20typeof%20meta%5B5%5D%5B0%5D%20%3D%3D%3D%20'string'%20%26%26%20%2Fyoutu%2F.test(meta%5B5%5D%5B0%5D)%20%3F%20meta%5B5%5D%20%3A%20null%3B%0A%20%20%20%20%20%20%20%20var%20url%20%3D%20yt%20%3F%20yt%5B0%5D%20%3A%20findUrl(meta%2C%200)%3B%0A%20%20%20%20%20%20%20%20var%20kind%20%3D%20yt%20%3F%20'yt'%20%3A%20meta%5B4%5D%20%3D%3D%3D%203%20%3F%20'pdf'%20%3A%20url%20%3F%20'web'%20%3A%20'doc'%3B%0A%20%20%20%20%20%20%20%20sources.push(%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20id%3A%20id%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20title%3A%20s%5B1%5D%20%7C%7C%20'(%EC%A0%9C%EB%AA%A9%20%EC%97%86%EC%9D%8C)'%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20url%3A%20url%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20channel%3A%20yt%20%3F%20(yt%5B2%5D%20%7C%7C%20'')%20%3A%20''%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20kind%3A%20kind%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20group%3A%20kind%20%3D%3D%3D%20'yt'%20%7C%7C%20kind%20%3D%3D%3D%20'web'%20%3F%20kind%20%3A%20'file'%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20sel%3A%20true%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20text%3A%20''%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20clean%3A%20''%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20guide%3A%20null%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20gstate%3A%20'wait'%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20state%3A%20'wait'%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20err%3A%20''%0A%20%20%20%20%20%20%20%20%7D)%3B%0A%20%20%20%20%7D)%3B%0A%20%20%20%20return%20%7B%20title%3A%20top%5B0%5D%20%7C%7C%20'%EC%A0%9C%EB%AA%A9%20%EC%97%86%EB%8A%94%20%EB%85%B8%ED%8A%B8%EB%B6%81'%2C%20sources%3A%20sources%20%7D%3B%0A%7D%0Afunction%20collect(x%2C%20acc)%20%7B%0A%20%20%20%20if%20(typeof%20x%20%3D%3D%3D%20'string')%20acc.push(x)%3B%0A%20%20%20%20else%20if%20(Array.isArray(x))%20for%20(var%20i%20%3D%200%3B%20i%20%3C%20x.length%3B%20i%2B%2B)%20collect(x%5Bi%5D%2C%20acc)%3B%0A%20%20%20%20return%20acc%3B%0A%7D%0Afunction%20wait(ms)%20%7B%20return%20new%20Promise(function%20(r)%20%7B%20setTimeout(r%2C%20ms)%3B%20%7D)%3B%20%7D%0Avar%20TIDY%20%3D%20(function%20()%20%7B%0A%20%20%20%20var%20LINK_ONLY%20%3D%20%2F%5E(%3F%3A(%3F%3Ahttps%3F%3A%5C%2F%5C%2F%7Cmailto%3A%7Ctel%3A)%5CS*%7Cjavascript%3A.*)%24%2Fi%3B%0A%20%20%20%20var%20CITE_ONLY%20%3D%20%2F%5E%5Cd%7B1%2C3%7D(%3F%3A(%3F%3A%5Cs*%2C%5Cs%2B%7C%5Cs*%5B-%E2%80%93%5D%5Cs*)%5Cd%7B1%2C3%7D)*%24%2F%3B%0A%20%20%20%20var%20CJK_GAP%20%3D%20%2F(%5B%E3%81%80-%E3%83%BF%E3%90%80-%E9%BF%BF%5D)%20(%3F%3D%5B%E3%81%80-%E3%83%BF%E3%90%80-%E9%BF%BF%5D)%2Fg%3B%0A%20%20%20%20var%20LO%20%3D%20400%3B%0A%20%20%20%20var%20HI%20%3D%20600%3B%0A%20%20%20%20function%20paras(t)%20%7B%0A%20%20%20%20%20%20%20%20return%20t.split(%2F%5Cn%7B2%2C%7D%2F).map(function%20(p)%20%7B%20return%20p.trim()%3B%20%7D).filter(Boolean)%3B%0A%20%20%20%20%7D%0A%20%20%20%20function%20web(t)%20%7B%0A%20%20%20%20%20%20%20%20var%20seen%20%3D%20new%20Set()%3B%0A%20%20%20%20%20%20%20%20return%20paras(t).filter(function%20(p)%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20if%20(LINK_ONLY.test(p)%20%7C%7C%20seen.has(p))%20return%20false%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20seen.add(p)%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20return%20true%3B%0A%20%20%20%20%20%20%20%20%7D).join('%5Cn%5Cn')%3B%0A%20%20%20%20%7D%0A%20%20%20%20function%20lastEnd(s%2C%20re)%20%7B%0A%20%20%20%20%20%20%20%20var%20at%20%3D%20-1%3B%0A%20%20%20%20%20%20%20%20var%20m%3B%0A%20%20%20%20%20%20%20%20while%20((m%20%3D%20re.exec(s)))%20at%20%3D%20m.index%20%2B%20m%5B0%5D.length%3B%0A%20%20%20%20%20%20%20%20return%20at%3B%0A%20%20%20%20%7D%0A%20%20%20%20function%20cutAt(s)%20%7B%0A%20%20%20%20%20%20%20%20var%20w%20%3D%20s.slice(LO%2C%20HI)%3B%0A%20%20%20%20%20%20%20%20var%20at%20%3D%20lastEnd(w%2C%20%2F%5B.!%3F%E3%80%82%EF%BC%81%EF%BC%9F%5D%5B%22'%E2%80%9D%E2%80%99%E3%80%8D%E3%80%8F)%5D*%5Cs%2Fg)%3B%0A%20%20%20%20%20%20%20%20if%20(at%20%3C%200)%20at%20%3D%20lastEnd(w%2C%20%2F(%3F%3A%EB%8B%88%EB%8B%A4%7C%EC%96%B4%EC%9A%94%7C%EC%95%84%EC%9A%94%7C%EC%97%90%EC%9A%94%7C%EC%98%88%EC%9A%94%7C%EC%84%B8%EC%9A%94%7C%EB%84%A4%EC%9A%94%7C%EA%B5%B0%EC%9A%94%7C%EC%A3%A0%7C%EA%B9%8C%EC%9A%94)%5Cs%2Fg)%3B%0A%20%20%20%20%20%20%20%20if%20(at%20%3C%200)%20at%20%3D%20lastEnd(w%2C%20%2F%5B%EB%8B%A4%EC%9A%94%5D%5Cs%2Fg)%3B%0A%20%20%20%20%20%20%20%20if%20(at%20%3C%200)%20at%20%3D%20lastEnd(w%2C%20%2F%5Cs%2Fg)%3B%0A%20%20%20%20%20%20%20%20return%20at%20%3C%200%20%3F%20HI%20%3A%20LO%20%2B%20at%3B%0A%20%20%20%20%7D%0A%20%20%20%20function%20yt(t)%20%7B%0A%20%20%20%20%20%20%20%20var%20s%20%3D%20t.replace(CJK_GAP%2C%20'%241').replace(%2F%5Cs%2B%2Fg%2C%20'%20').trim()%3B%0A%20%20%20%20%20%20%20%20var%20out%20%3D%20%5B%5D%3B%0A%20%20%20%20%20%20%20%20while%20(s.length%20%3E%20HI)%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20var%20at%20%3D%20cutAt(s)%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20out.push(s.slice(0%2C%20at).trim())%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20s%20%3D%20s.slice(at).trim()%3B%0A%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20if%20(s)%20out.push(s)%3B%0A%20%20%20%20%20%20%20%20return%20out.join('%5Cn%5Cn')%3B%0A%20%20%20%20%7D%0A%20%20%20%20function%20doc(t)%20%7B%0A%20%20%20%20%20%20%20%20var%20out%20%3D%20%5B%5D%3B%0A%20%20%20%20%20%20%20%20var%20cut%20%3D%20false%3B%0A%20%20%20%20%20%20%20%20paras(t).forEach(function%20(p)%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20if%20(CITE_ONLY.test(p))%20%7B%20cut%20%3D%20true%3B%20return%3B%20%7D%0A%20%20%20%20%20%20%20%20%20%20%20%20if%20(cut%20%26%26%20out.length%20%26%26%20%2F%5E%5B.%2C!%3F%3B%3A)%5C%5D%E3%80%8D%E3%80%8F%E2%80%99%E2%80%9D%5D%2F.test(p))%20out%5Bout.length%20-%201%5D%20%2B%3D%20p%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20else%20out.push(p)%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20cut%20%3D%20false%3B%0A%20%20%20%20%20%20%20%20%7D)%3B%0A%20%20%20%20%20%20%20%20return%20out.join('%5Cn%5Cn')%3B%0A%20%20%20%20%7D%0A%20%20%20%20return%20%7B%0A%20%20%20%20%20%20%20%20text%3A%20function%20(kind%2C%20t)%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20var%20r%20%3D%20kind%20%3D%3D%3D%20'web'%20%3F%20web(t)%20%3A%20kind%20%3D%3D%3D%20'yt'%20%3F%20yt(t)%20%3A%20kind%20%3D%3D%3D%20'doc'%20%3F%20doc(t)%20%3A%20t%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20return%20r%20%7C%7C%20t%3B%0A%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%7D%3B%0A%7D)()%3B%0Aasync%20function%20loadOne(s)%20%7B%0A%20%20%20%20var%20args%20%3D%20%5B%5Bs.id%5D%2C%20%5B2%5D%2C%20%5B2%2C%20null%2C%20%5B1%5D%2C%20%5B1%2C%20null%2C%20null%2C%20null%2C%20null%2C%20null%2C%20null%2C%20null%2C%20null%2C%20null%2C%20%5B1%2C%203%5D%5D%5D%5D%3B%0A%20%20%20%20for%20(var%20attempt%20%3D%200%3B%20attempt%20%3C%202%3B%20attempt%2B%2B)%20%7B%0A%20%20%20%20%20%20%20%20try%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20var%20d%20%3D%20await%20rpc('hizoJc'%2C%20args)%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20s.text%20%3D%20collect(d%20%26%26%20d%5B3%5D%2C%20%5B%5D).join('%5Cn%5Cn').trim()%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20s.clean%20%3D%20s.text%20%3F%20TIDY.text(s.kind%2C%20s.text)%20%3A%20''%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20s.state%20%3D%20s.text%20%3F%20'ok'%20%3A%20'empty'%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20s.err%20%3D%20''%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20return%3B%0A%20%20%20%20%20%20%20%20%7D%20catch%20(e)%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20s.err%20%3D%20(e%20%26%26%20e.message)%20%7C%7C%20String(e)%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20if%20(attempt%20%3D%3D%3D%200)%20await%20wait(1500)%3B%0A%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%7D%0A%20%20%20%20s.state%20%3D%20'fail'%3B%0A%7D%0Aasync%20function%20loadGuide(s)%20%7B%0A%20%20%20%20for%20(var%20attempt%20%3D%200%3B%20attempt%20%3C%202%3B%20attempt%2B%2B)%20%7B%0A%20%20%20%20%20%20%20%20try%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20var%20d%20%3D%20await%20rpc('tr032e'%2C%20%5B%5B%5B%5Bs.id%5D%5D%5D%5D)%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20var%20g%20%3D%20d%20%26%26%20d%5B0%5D%20%26%26%20d%5B0%5D%5B0%5D%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20s.guide%20%3D%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20summary%3A%20g%20%26%26%20Array.isArray(g%5B1%5D)%20%26%26%20typeof%20g%5B1%5D%5B0%5D%20%3D%3D%3D%20'string'%20%3F%20g%5B1%5D%5B0%5D.trim()%20%3A%20''%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20topics%3A%20g%20%26%26%20Array.isArray(g%5B2%5D)%20%26%26%20Array.isArray(g%5B2%5D%5B0%5D)%20%3F%20g%5B2%5D%5B0%5D.filter(function%20(x)%20%7B%20return%20typeof%20x%20%3D%3D%3D%20'string'%3B%20%7D)%20%3A%20%5B%5D%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20s.gstate%20%3D%20s.guide.summary%20%7C%7C%20s.guide.topics.length%20%3F%20'ok'%20%3A%20'empty'%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20return%3B%0A%20%20%20%20%20%20%20%20%7D%20catch%20(e)%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20if%20(attempt%20%3D%3D%3D%200)%20await%20wait(1500)%3B%0A%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%7D%0A%20%20%20%20s.gstate%20%3D%20'fail'%3B%0A%7D%0Avar%20LABEL%20%3D%7B%20wait%3A%20'%EB%8C%80%EA%B8%B0'%2C%20load%3A%20'%EB%B0%9B%EB%8A%94%20%EC%A4%91'%2C%20ok%3A%20'%EC%99%84%EB%A3%8C'%2C%20empty%3A%20'%EB%B3%B8%EB%AC%B8%20%EC%97%86%EC%9D%8C'%2C%20fail%3A%20'%EC%8B%A4%ED%8C%A8'%20%7D%3B%0Avar%20SVG_NS%20%3D%20'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%3B%0Avar%20LINE%20%3D%20%7B%20fill%3A%20'none'%2C%20stroke%3A%20'currentColor'%2C%20'stroke-width'%3A%20'1.75'%2C%20'stroke-linecap'%3A%20'round'%2C%20'stroke-linejoin'%3A%20'round'%20%7D%3B%0Avar%20ICONS%20%3D%20%7B%0A%20%20%20%20yt%3A%20%7B%20label%3A%20'%EC%9C%A0%ED%8A%9C%EB%B8%8C'%2C%20box%3A%20'0%200%2028.57%2020'%2C%20w%3A%2016%2C%20h%3A%2012%2C%20parts%3A%20%5B%0A%20%20%20%20%20%20%20%20%5B'path'%2C%20%7B%20fill%3A%20'%23FF0000'%2C%20d%3A%20'M27.9727%203.12324C27.6435%201.89323%2026.6768%200.926623%2025.4468%200.597366C23.2197%202.24288e-07%2014.285%200%2014.285%200C14.285%200%205.35042%202.24288e-07%203.12323%200.597366C1.89323%200.926623%200.926623%201.89323%200.597366%203.12324C2.24288e-07%205.35042%200%2010%200%2010C0%2010%202.24288e-07%2014.6496%200.597366%2016.8768C0.926623%2018.1068%201.89323%2019.0734%203.12323%2019.4026C5.35042%2020%2014.285%2020%2014.285%2020C14.285%2020%2023.2197%2020%2025.4468%2019.4026C26.6768%2019.0734%2027.6435%2018.1068%2027.9727%2016.8768C28.5701%2014.6496%2028.5701%2010%2028.5701%2010C28.5701%2010%2028.5677%205.35042%2027.9727%203.12324Z'%20%7D%5D%2C%0A%20%20%20%20%20%20%20%20%5B'path'%2C%20%7B%20fill%3A%20'%23FFFFFF'%2C%20d%3A%20'M11.4253%2014.2854L18.8477%2010.0004L11.4253%205.71533V14.2854Z'%20%7D%5D%0A%20%20%20%20%5D%20%7D%2C%0A%20%20%20%20pdf%3A%20%7B%20label%3A%20'PDF'%2C%20box%3A%20'0%200%20512%20512'%2C%20w%3A%2016%2C%20h%3A%2016%2C%20parts%3A%20%5B%0A%20%20%20%20%20%20%20%20%5B'path'%2C%20%7B%20fill%3A%20'%23E2E5E7'%2C%20d%3A%20'M128%2C0c-17.6%2C0-32%2C14.4-32%2C32v448c0%2C17.6%2C14.4%2C32%2C32%2C32h320c17.6%2C0%2C32-14.4%2C32-32V128L352%2C0H128z'%20%7D%5D%2C%0A%20%20%20%20%20%20%20%20%5B'path'%2C%20%7B%20fill%3A%20'%23B0B7BD'%2C%20d%3A%20'M384%2C128h96L352%2C0v96C352%2C113.6%2C366.4%2C128%2C384%2C128z'%20%7D%5D%2C%0A%20%20%20%20%20%20%20%20%5B'polygon'%2C%20%7B%20fill%3A%20'%23CAD1D8'%2C%20points%3A%20'480%2C224%20384%2C128%20480%2C128'%20%7D%5D%2C%0A%20%20%20%20%20%20%20%20%5B'path'%2C%20%7B%20fill%3A%20'%23F15642'%2C%20d%3A%20'M416%2C416c0%2C8.8-7.2%2C16-16%2C16H48c-8.8%2C0-16-7.2-16-16V256c0-8.8%2C7.2-16%2C16-16h352c8.8%2C0%2C16%2C7.2%2C16%2C16V416z'%20%7D%5D%2C%0A%20%20%20%20%20%20%20%20%5B'path'%2C%20%7B%20fill%3A%20'%23FFFFFF'%2C%20d%3A%20'M101.744%2C303.152c0-4.224%2C3.328-8.832%2C8.688-8.832h29.552c16.64%2C0%2C31.616%2C11.136%2C31.616%2C32.48c0%2C20.224-14.976%2C31.488-31.616%2C31.488h-21.36v16.896c0%2C5.632-3.584%2C8.816-8.192%2C8.816c-4.224%2C0-8.688-3.184-8.688-8.816V303.152z%20M118.624%2C310.432v31.872h21.36c8.576%2C0%2C15.36-7.568%2C15.36-15.504c0-8.944-6.784-16.368-15.36-16.368H118.624z'%20%7D%5D%2C%0A%20%20%20%20%20%20%20%20%5B'path'%2C%20%7B%20fill%3A%20'%23FFFFFF'%2C%20d%3A%20'M196.656%2C384c-4.224%2C0-8.832-2.304-8.832-7.92v-72.672c0-4.592%2C4.608-7.936%2C8.832-7.936h29.296c58.464%2C0%2C57.184%2C88.528%2C1.152%2C88.528H196.656z%20M204.72%2C311.088V368.4h21.232c34.544%2C0%2C36.08-57.312%2C0-57.312H204.72z'%20%7D%5D%2C%0A%20%20%20%20%20%20%20%20%5B'path'%2C%20%7B%20fill%3A%20'%23FFFFFF'%2C%20d%3A%20'M303.872%2C312.112v20.336h32.624c4.608%2C0%2C9.216%2C4.608%2C9.216%2C9.072c0%2C4.224-4.608%2C7.68-9.216%2C7.68h-32.624v26.864c0%2C4.48-3.184%2C7.92-7.664%2C7.92c-5.632%2C0-9.072-3.44-9.072-7.92v-72.672c0-4.592%2C3.456-7.936%2C9.072-7.936h44.912c5.632%2C0%2C8.96%2C3.344%2C8.96%2C7.936c0%2C4.096-3.328%2C8.704-8.96%2C8.704h-37.248V312.112z'%20%7D%5D%2C%0A%20%20%20%20%20%20%20%20%5B'path'%2C%20%7B%20fill%3A%20'%23CAD1D8'%2C%20d%3A%20'M400%2C432H96v16h304c8.8%2C0%2C16-7.2%2C16-16v-16C416%2C424.8%2C408.8%2C432%2C400%2C432z'%20%7D%5D%0A%20%20%20%20%5D%20%7D%2C%0A%20%20%20%20web%3A%20%7B%20label%3A%20'%EC%9B%B9%EC%82%AC%EC%9D%B4%ED%8A%B8'%2C%20box%3A%20'0%200%2024%2024'%2C%20w%3A%2016%2C%20h%3A%2016%2C%20line%3A%20true%2C%20parts%3A%20%5B%0A%20%20%20%20%20%20%20%20%5B'circle'%2C%20%7B%20cx%3A%20'12'%2C%20cy%3A%20'12'%2C%20r%3A%20'10'%20%7D%5D%2C%0A%20%20%20%20%20%20%20%20%5B'path'%2C%20%7B%20d%3A%20'M12%202a14.5%2014.5%200%200%200%200%2020%2014.5%2014.5%200%200%200%200-20'%20%7D%5D%2C%0A%20%20%20%20%20%20%20%20%5B'path'%2C%20%7B%20d%3A%20'M2%2012h20'%20%7D%5D%0A%20%20%20%20%5D%20%7D%2C%0A%20%20%20%20doc%3A%20%7B%20label%3A%20'%EA%B8%80'%2C%20box%3A%20'0%200%2024%2024'%2C%20w%3A%2016%2C%20h%3A%2016%2C%20line%3A%20true%2C%20parts%3A%20%5B%0A%20%20%20%20%20%20%20%20%5B'path'%2C%20%7B%20d%3A%20'M6%2022a2%202%200%200%201-2-2V4a2%202%200%200%201%202-2h8a2.4%202.4%200%200%201%201.704.706l3.588%203.588A2.4%202.4%200%200%201%2020%208v12a2%202%200%200%201-2%202z'%20%7D%5D%2C%0A%20%20%20%20%20%20%20%20%5B'path'%2C%20%7B%20d%3A%20'M14%202v5a1%201%200%200%200%201%201h5'%20%7D%5D%2C%0A%20%20%20%20%20%20%20%20%5B'path'%2C%20%7B%20d%3A%20'M10%209H8'%20%7D%5D%2C%0A%20%20%20%20%20%20%20%20%5B'path'%2C%20%7B%20d%3A%20'M16%2013H8'%20%7D%5D%2C%0A%20%20%20%20%20%20%20%20%5B'path'%2C%20%7B%20d%3A%20'M16%2017H8'%20%7D%5D%0A%20%20%20%20%5D%20%7D%0A%7D%3B%0Afunction%20svgEl(tag%2C%20attrs)%20%7B%0A%20%20%20%20var%20e%20%3D%20document.createElementNS(SVG_NS%2C%20tag)%3B%0A%20%20%20%20Object.keys(attrs).forEach(function%20(k)%20%7B%20e.setAttribute(k%2C%20attrs%5Bk%5D)%3B%20%7D)%3B%0A%20%20%20%20return%20e%3B%0A%7D%0Afunction%20icon(kind)%20%7B%0A%20%20%20%20var%20ic%20%3D%20ICONS%5Bkind%5D%20%7C%7C%20ICONS.doc%3B%0A%20%20%20%20var%20svg%20%3D%20svgEl('svg'%2C%20%7B%20viewBox%3A%20ic.box%2C%20width%3A%20String(ic.w)%2C%20height%3A%20String(ic.h)%2C%20'aria-hidden'%3A%20'true'%2C%20focusable%3A%20'false'%20%7D)%3B%0A%20%20%20%20if%20(ic.line)%20Object.keys(LINE).forEach(function%20(k)%20%7B%20svg.setAttribute(k%2C%20LINE%5Bk%5D)%3B%20%7D)%3B%0A%20%20%20%20ic.parts.forEach(function%20(p)%20%7B%20svg.appendChild(svgEl(p%5B0%5D%2C%20p%5B1%5D))%3B%20%7D)%3B%0A%20%20%20%20var%20box%20%3D%20el('span'%2C%20'ic')%3B%0A%20%20%20%20box.title%20%3D%20ic.label%3B%0A%20%20%20%20box.setAttribute('role'%2C%20'img')%3B%0A%20%20%20%20box.setAttribute('aria-label'%2C%20ic.label)%3B%0A%20%20%20%20box.appendChild(svg)%3B%0A%20%20%20%20return%20box%3B%0A%7D%0Avar%20GROUPS%20%3D%20%5B%5B'yt'%2C%20'%EC%9C%A0%ED%8A%9C%EB%B8%8C'%5D%2C%20%5B'web'%2C%20'%EC%9B%B9%EC%82%AC%EC%9D%B4%ED%8A%B8'%5D%2C%20%5B'file'%2C%20'%ED%8C%8C%EC%9D%BC'%5D%5D%3B%0Avar%20nb%20%3D%20null%3B%0Avar%20view%20%3D%20null%3B%0Avar%20tidy%20%3D%20true%3B%0Avar%20MODES%20%3D%20%5B'both'%2C%20'body'%2C%20'guide'%5D%3B%0Avar%20MODE_LABEL%20%3D%20%7B%20both%3A%20'%EB%B3%B8%EB%AC%B8%20%2B%20%EC%86%8C%EC%8A%A4%20%EA%B0%80%EC%9D%B4%EB%93%9C'%2C%20body%3A%20'%EB%B3%B8%EB%AC%B8%EB%A7%8C'%2C%20guide%3A%20'%EC%86%8C%EC%8A%A4%20%EA%B0%80%EC%9D%B4%EB%93%9C%EB%A7%8C'%20%7D%3B%0Avar%20mode%20%3D%20'both'%3B%0Avar%20bdone%20%3D%200%3B%0Avar%20gdone%20%3D%200%3B%0Avar%20doneMsg%20%3D%20''%3B%0Avar%20redrawTimer%20%3D%200%3B%0Avar%20groupBoxes%20%3D%20%5B%5D%3B%0Avar%20allBtn%20%3D%20el('button'%2C%20''%2C%20'%EB%AA%A8%EB%91%90%20%ED%95%B4%EC%A0%9C')%3B%0AallBtn.type%20%3D%20'button'%3B%0Afunction%20addRow(s)%20%7B%0A%20%20%20%20var%20li%20%3D%20el('li')%3B%0A%20%20%20%20s.st%20%3D%20el('span'%2C%20'st'%2C%20LABEL.wait)%3B%0A%20%20%20%20var%20lab%20%3D%20el('label'%2C%20'it')%3B%0A%20%20%20%20s.cb%20%3D%20el('input')%3B%0A%20%20%20%20s.cb.type%20%3D%20'checkbox'%3B%0A%20%20%20%20s.cb.onchange%20%3D%20function%20()%20%7B%20s.sel%20%3D%20s.cb.checked%3B%20changed()%3B%20%7D%3B%0A%20%20%20%20lab.appendChild(s.cb)%3B%0A%20%20%20%20lab.appendChild(icon(s.kind))%3B%0A%20%20%20%20lab.appendChild(el('span'%2C%20't'%2C%20s.title))%3B%0A%20%20%20%20li.title%20%3D%20s.title%3B%0A%20%20%20%20li.appendChild(s.st)%3B%0A%20%20%20%20li.appendChild(lab)%3B%0A%20%20%20%20list.appendChild(li)%3B%0A%20%20%20%20s.li%20%3D%20li%3B%0A%7D%0Afunction%20buildPick()%20%7B%0A%20%20%20%20allBtn.onclick%20%3D%20function%20()%20%7B%0A%20%20%20%20%20%20%20%20var%20on%20%3D%20!nb.sources.every(function%20(s)%20%7B%20return%20s.sel%3B%20%7D)%3B%0A%20%20%20%20%20%20%20%20nb.sources.forEach(function%20(s)%20%7B%20s.sel%20%3D%20on%3B%20%7D)%3B%0A%20%20%20%20%20%20%20%20changed()%3B%0A%20%20%20%20%7D%3B%0A%20%20%20%20pick.appendChild(allBtn)%3B%0A%20%20%20%20GROUPS.forEach(function%20(g)%20%7B%0A%20%20%20%20%20%20%20%20var%20members%20%3D%20nb.sources.filter(function%20(s)%20%7B%20return%20s.group%20%3D%3D%3D%20g%5B0%5D%3B%20%7D)%3B%0A%20%20%20%20%20%20%20%20if%20(!members.length%20%7C%7C%20members.length%20%3D%3D%3D%20nb.sources.length)%20return%3B%0A%20%20%20%20%20%20%20%20var%20lab%20%3D%20el('label'%2C%20'grp')%3B%0A%20%20%20%20%20%20%20%20var%20cb%20%3D%20el('input')%3B%0A%20%20%20%20%20%20%20%20cb.type%20%3D%20'checkbox'%3B%0A%20%20%20%20%20%20%20%20cb.onchange%20%3D%20function%20()%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20var%20on%20%3D%20!members.every(function%20(s)%20%7B%20return%20s.sel%3B%20%7D)%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20members.forEach(function%20(s)%20%7B%20s.sel%20%3D%20on%3B%20%7D)%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20changed()%3B%0A%20%20%20%20%20%20%20%20%7D%3B%0A%20%20%20%20%20%20%20%20lab.appendChild(cb)%3B%0A%20%20%20%20%20%20%20%20lab.appendChild(document.createTextNode(g%5B1%5D%20%2B%20'%20'%20%2B%20members.length%20%2B%20'%EA%B0%9C'))%3B%0A%20%20%20%20%20%20%20%20pick.appendChild(lab)%3B%0A%20%20%20%20%20%20%20%20groupBoxes.push(%7B%20cb%3A%20cb%2C%20members%3A%20members%20%7D)%3B%0A%20%20%20%20%7D)%3B%0A%20%20%20%20panel.insertBefore(pick%2C%20out)%3B%0A%20%20%20%20sync()%3B%0A%7D%0Afunction%20sync()%20%7B%0A%20%20%20%20var%20n%20%3D%200%3B%0A%20%20%20%20nb.sources.forEach(function%20(s)%20%7B%0A%20%20%20%20%20%20%20%20s.cb.checked%20%3D%20s.sel%3B%0A%20%20%20%20%20%20%20%20s.li.className%20%3D%20s.sel%20%3F%20''%20%3A%20'off'%3B%0A%20%20%20%20%20%20%20%20if%20(s.sel)%20n%20%2B%3D%201%3B%0A%20%20%20%20%7D)%3B%0A%20%20%20%20allBtn.textContent%20%3D%20n%20%3D%3D%3D%20nb.sources.length%20%3F%20'%EB%AA%A8%EB%91%90%20%ED%95%B4%EC%A0%9C'%20%3A%20'%EB%AA%A8%EB%91%90%20%EC%84%A0%ED%83%9D'%3B%0A%20%20%20%20groupBoxes.forEach(function%20(g)%20%7B%0A%20%20%20%20%20%20%20%20var%20k%20%3D%20g.members.filter(function%20(s)%20%7B%20return%20s.sel%3B%20%7D).length%3B%0A%20%20%20%20%20%20%20%20g.cb.checked%20%3D%20k%20%3D%3D%3D%20g.members.length%3B%0A%20%20%20%20%20%20%20%20g.cb.indeterminate%20%3D%20k%20%3E%200%20%26%26%20k%20%3C%20g.members.length%3B%0A%20%20%20%20%7D)%3B%0A%20%20%20%20if%20(view)%20view.redraw()%3B%0A%7D%0Afunction%20changed()%20%7B%0A%20%20%20%20if%20(view)%20view.note.textContent%20%3D%20''%3B%0A%20%20%20%20sync()%3B%0A%7D%0Afunction%20paint(s)%20%7B%0A%20%20%20%20s.st.textContent%20%3D%20LABEL%5Bs.state%5D%20%7C%7C%20s.state%3B%0A%20%20%20%20s.st.className%20%3D%20'st%20'%20%2B%20s.state%3B%0A%20%20%20%20if%20(s.state%20%3D%3D%3D%20'fail'%20%26%26%20s.err)%20s.li.title%20%3D%20s.title%20%2B%20'%20%E2%80%94%20'%20%2B%20s.err%3B%0A%7D%0Afunction%20pad(n)%20%7B%20return%20(n%20%3C%2010%20%3F%20'0'%20%3A%20'')%20%2B%20n%3B%20%7D%0Afunction%20stamp(d)%20%7B%20return%20d.getFullYear()%20%2B%20'-'%20%2B%20pad(d.getMonth()%20%2B%201)%20%2B%20'-'%20%2B%20pad(d.getDate())%20%2B%20'%20'%20%2B%20pad(d.getHours())%20%2B%20'%3A'%20%2B%20pad(d.getMinutes())%3B%20%7D%0Afunction%20num(n)%20%7B%20return%20n.toLocaleString('ko-KR')%3B%20%7D%0Afunction%20chosen()%20%7B%20return%20nb.sources.filter(function%20(s)%20%7B%20return%20s.sel%20%26%26%20s.state%20%3D%3D%3D%20'ok'%3B%20%7D)%3B%20%7D%0Afunction%20bodyOf(s)%20%7B%20return%20tidy%20%3F%20s.clean%20%3A%20s.text%3B%20%7D%0Afunction%20guideOf(s)%20%7B%0A%20%20%20%20if%20(s.gstate%20%3D%3D%3D%20'ok')%20%7B%0A%20%20%20%20%20%20%20%20var%20g%20%3D%20%5Bs.guide.summary%5D%3B%0A%20%20%20%20%20%20%20%20if%20(s.guide.topics.length)%20g.push(''%2C%20'-%20%ED%95%B5%EC%8B%AC%20%EC%A3%BC%EC%A0%9C%3A%20'%20%2B%20s.guide.topics.join('%20%C2%B7%20'))%3B%0A%20%20%20%20%20%20%20%20return%20g.join('%5Cn').trim()%3B%0A%20%20%20%20%7D%0A%20%20%20%20if%20(s.gstate%20%3D%3D%3D%20'empty')%20return%20'(%EC%86%8C%EC%8A%A4%20%EA%B0%80%EC%9D%B4%EB%93%9C%20%EC%97%86%EC%9D%8C)'%3B%0A%20%20%20%20if%20(s.gstate%20%3D%3D%3D%20'fail')%20return%20'(%EC%86%8C%EC%8A%A4%20%EA%B0%80%EC%9D%B4%EB%93%9C%EB%A5%BC%20%EB%B0%9B%EC%A7%80%20%EB%AA%BB%ED%96%88%EC%8A%B5%EB%8B%88%EB%8B%A4)'%3B%0A%20%20%20%20return%20'(%EC%86%8C%EC%8A%A4%20%EA%B0%80%EC%9D%B4%EB%93%9C%EB%A5%BC%20%EB%B0%9B%EB%8A%94%20%EC%A4%91%EC%9E%85%EB%8B%88%EB%8B%A4%20%E2%80%94%20%EB%8B%A4%20%EB%B0%9B%EC%9D%80%20%EB%92%A4%20%EB%8B%A4%EC%8B%9C%20%EC%A0%80%EC%9E%A5%ED%95%98%EC%84%B8%EC%9A%94)'%3B%0A%7D%0Afunction%20charsOf(list)%20%7B%0A%20%20%20%20return%20list.reduce(function%20(a%2C%20s)%20%7B%0A%20%20%20%20%20%20%20%20return%20a%20%2B%20(mode%20!%3D%3D%20'guide'%20%3F%20bodyOf(s).length%20%3A%200)%20%2B%20(mode%20!%3D%3D%20'body'%20%3F%20guideOf(s).length%20%3A%200)%3B%0A%20%20%20%20%7D%2C%200)%3B%0A%7D%0Avar%20TIDY_NOTE%20%3D%20'%EC%BC%AC%20%E2%80%94%20%EC%9B%B9%EC%9D%80%20%EC%A3%BC%EC%86%8C%20%C2%B7%20%EB%B0%98%EB%B3%B5%20%EC%A4%84%EC%9D%84%20%EB%B9%BC%EA%B3%A0%2C%20%EC%9C%A0%ED%8A%9C%EB%B8%8C%EB%8A%94%20%EB%AC%B8%EB%8B%A8%EC%9D%84%20%EB%82%98%EB%88%84%EA%B3%A0%2C%20%EA%B8%80%EC%9D%80%20%EC%9D%B8%EC%9A%A9%20%EB%B2%88%ED%98%B8%EB%A5%BC%20%EB%BA%90%EC%8A%B5%EB%8B%88%EB%8B%A4(PDF%20%EB%8A%94%20%EA%B7%B8%EB%8C%80%EB%A1%9C)'%3B%0Afunction%20compose(when)%20%7B%0A%20%20%20%20var%20picked%20%3D%20chosen()%3B%0A%20%20%20%20var%20L%20%3D%20%5B'%23%20'%20%2B%20nb.title%2C%20''%2C%20'-%20%EB%B0%9B%EC%9D%80%20%EB%82%A0%3A%20'%20%2B%20stamp(when)%2C%20'-%20%EC%86%8C%EC%8A%A4%3A%20'%20%2B%20picked.length%20%2B%20'%EA%B0%9C%20%C2%B7%20%EA%B8%80%EC%9E%90%20'%20%2B%20num(charsOf(picked))%20%2B%20'%EC%9E%90'%2C%20'-%20%EB%8B%B4%EC%9D%80%20%EA%B2%83%3A%20'%20%2B%20MODE_LABEL%5Bmode%5D%5D%3B%0A%20%20%20%20if%20(mode%20!%3D%3D%20'guide')%20L.push('-%20%EC%A0%95%EB%A6%AC%3A%20'%20%2B%20(tidy%20%3F%20TIDY_NOTE%20%3A%20'%EB%81%94%20%E2%80%94%20%EB%85%B8%ED%8A%B8%EB%B6%81%EC%9D%B4%20%EC%A4%80%20%EA%B8%80%20%EA%B7%B8%EB%8C%80%EB%A1%9C'))%3B%0A%20%20%20%20L.push('-%20%EB%85%B8%ED%8A%B8%EB%B6%81%3A%20'%20%2B%20location.origin%20%2B%20'%2Fnotebook%2F'%20%2B%20NB%20%2B%20(AUTHUSER%20%26%26%20AUTHUSER%20!%3D%3D%20'0'%20%3F%20'%3Fauthuser%3D'%20%2B%20AUTHUSER%20%3A%20'')%2C%20'')%3B%0A%20%20%20%20picked.forEach(function%20(s%2C%20i)%20%7B%0A%20%20%20%20%20%20%20%20var%20t%20%3D%20bodyOf(s)%3B%0A%20%20%20%20%20%20%20%20L.push('---'%2C%20''%2C%20'%23%23%20'%20%2B%20(i%20%2B%201)%20%2B%20'.%20'%20%2B%20s.title%2C%20'')%3B%0A%20%20%20%20%20%20%20%20L.push('-%20%EC%A2%85%EB%A5%98%3A%20'%20%2B%20(ICONS%5Bs.kind%5D%20%7C%7C%20ICONS.doc).label)%3B%0A%20%20%20%20%20%20%20%20if%20(s.channel)%20L.push('-%20%EC%B1%84%EB%84%90%3A%20'%20%2B%20s.channel)%3B%0A%20%20%20%20%20%20%20%20if%20(s.url)%20L.push('-%20%EC%A3%BC%EC%86%8C%3A%20'%20%2B%20s.url)%3B%0A%20%20%20%20%20%20%20%20L.push((mode%20%3D%3D%3D%20'guide'%20%3F%20'-%20%EB%B3%B8%EB%AC%B8%20%EA%B8%80%EC%9E%90(%EB%8B%B4%EC%A7%80%20%EC%95%8A%EC%9D%8C)%3A%20'%20%3A%20'-%20%EA%B8%80%EC%9E%90%3A%20')%20%2B%20num(t.length)%20%2B%20'%EC%9E%90'%2C%20'')%3B%0A%20%20%20%20%20%20%20%20if%20(mode%20!%3D%3D%20'body')%20L.push('%23%23%23%20%EC%86%8C%EC%8A%A4%20%EA%B0%80%EC%9D%B4%EB%93%9C'%2C%20''%2C%20guideOf(s)%2C%20'')%3B%0A%20%20%20%20%20%20%20%20if%20(mode%20%3D%3D%3D%20'both')%20L.push('%23%23%23%20%EB%B3%B8%EB%AC%B8'%2C%20'')%3B%0A%20%20%20%20%20%20%20%20if%20(mode%20!%3D%3D%20'guide')%20L.push(t%2C%20'')%3B%0A%20%20%20%20%7D)%3B%0A%20%20%20%20var%20missed%20%3D%20nb.sources.filter(function%20(s)%20%7B%20return%20s.sel%20%26%26%20s.state%20!%3D%3D%20'ok'%3B%20%7D)%3B%0A%20%20%20%20if%20(missed.length)%20%7B%0A%20%20%20%20%20%20%20%20L.push('---'%2C%20''%2C%20'%23%23%20%EB%B0%9B%EC%A7%80%20%EB%AA%BB%ED%95%9C%20%EC%86%8C%EC%8A%A4'%2C%20'')%3B%0A%20%20%20%20%20%20%20%20missed.forEach(function%20(s)%20%7B%20L.push('-%20'%20%2B%20s.title%20%2B%20'%20%E2%80%94%20'%20%2B%20(s.state%20%3D%3D%3D%20'empty'%20%3F%20'%EB%B3%B8%EB%AC%B8%20%EC%97%86%EC%9D%8C'%20%3A%20(s.err%20%7C%7C%20'%EC%8B%A4%ED%8C%A8')))%3B%20%7D)%3B%0A%20%20%20%20%20%20%20%20L.push('')%3B%0A%20%20%20%20%7D%0A%20%20%20%20return%20L.join('%5Cn')%3B%0A%7D%0Afunction%20fileName(title%2C%20when)%20%7B%0A%20%20%20%20var%20safe%20%3D%20String(title).replace(%2F%5B%5C%5C%2F%3A*%3F%22%3C%3E%7C%5Cr%5Cn%5Ct%5D%2B%2Fg%2C%20'%20').replace(%2F%5Cs%2B%2Fg%2C%20'%20').trim().slice(0%2C%2060)%20%7C%7C%20'%EB%85%B8%ED%8A%B8%EB%B6%81'%3B%0A%20%20%20%20return%20safe%20%2B%20'_%EC%A0%84%EC%82%AC_'%20%2B%20when.getFullYear()%20%2B%20pad(when.getMonth()%20%2B%201)%20%2B%20pad(when.getDate())%20%2B%20'.md'%3B%0A%7D%0Afunction%20finish()%20%7B%0A%20%20%20%20var%20when%20%3D%20new%20Date()%3B%0A%20%20%20%20var%20ok%20%3D%20nb.sources.filter(function%20(s)%20%7B%20return%20s.state%20%3D%3D%3D%20'ok'%3B%20%7D)%3B%0A%20%20%20%20var%20bad%20%3D%20nb.sources.length%20-%20ok.length%3B%0A%20%20%20%20var%20total%20%3D%20ok.reduce(function%20(a%2C%20s)%20%7B%20return%20a%20%2B%20s.text.length%3B%20%7D%2C%200)%3B%0A%20%20%20%20doneMsg%20%3D%20nb.sources.length%20%2B%20'%EA%B0%9C%20%EC%A4%91%20'%20%2B%20ok.length%20%2B%20'%EA%B0%9C%20%EB%B0%9B%EC%9D%8C%20%C2%B7%20%EA%B8%80%EC%9E%90%20'%20%2B%20num(total)%20%2B%20'%EC%9E%90'%20%2B%20(bad%20%3F%20'%20%C2%B7%20%EB%B0%9B%EC%A7%80%20%EB%AA%BB%ED%95%9C%20%EC%86%8C%EC%8A%A4%20'%20%2B%20bad%20%2B%20'%EA%B0%9C(%EB%AA%A9%EB%A1%9D%EC%97%90%20%ED%91%9C%EC%8B%9C)'%20%3A%20'')%3B%0A%20%20%20%20msg.className%20%3D%20bad%20%3F%20'msg%20bad'%20%3A%20'msg'%3B%0A%20%20%20%20showStatus()%3B%0A%20%20%20%20var%20ta%20%3D%20el('textarea')%3B%0A%20%20%20%20ta.readOnly%20%3D%20true%3B%0A%20%20%20%20ta.setAttribute('aria-label'%2C%20'%EB%B0%9B%EC%9D%80%20%EA%B8%80')%3B%0A%20%20%20%20var%20row%20%3D%20el('div'%2C%20'row')%3B%0A%20%20%20%20var%20saveBtn%20%3D%20el('button'%2C%20'go'%2C%20'%ED%8C%8C%EC%9D%BC%EB%A1%9C%20%EC%A0%80%EC%9E%A5')%3B%0A%20%20%20%20saveBtn.type%20%3D%20'button'%3B%0A%20%20%20%20var%20copyBtn%20%3D%20el('button'%2C%20''%2C%20'%EB%B3%B5%EC%82%AC')%3B%0A%20%20%20%20copyBtn.type%20%3D%20'button'%3B%0A%20%20%20%20var%20sum%20%3D%20el('span'%2C%20'sum'%2C%20'')%3B%0A%20%20%20%20var%20note%20%3D%20el('p'%2C%20'note'%2C%20'')%3B%0A%20%20%20%20saveBtn.onclick%20%3D%20function%20()%20%7B%0A%20%20%20%20%20%20%20%20var%20name%20%3D%20fileName(nb.title%2C%20when)%3B%0A%20%20%20%20%20%20%20%20var%20blob%20%3D%20new%20Blob(%5Bta.value%5D%2C%20%7B%20type%3A%20'text%2Fmarkdown%3Bcharset%3Dutf-8'%20%7D)%3B%0A%20%20%20%20%20%20%20%20var%20a%20%3D%20document.createElement('a')%3B%0A%20%20%20%20%20%20%20%20a.href%20%3D%20URL.createObjectURL(blob)%3B%0A%20%20%20%20%20%20%20%20a.download%20%3D%20name%3B%0A%20%20%20%20%20%20%20%20root.appendChild(a)%3B%0A%20%20%20%20%20%20%20%20a.click()%3B%0A%20%20%20%20%20%20%20%20a.remove()%3B%0A%20%20%20%20%20%20%20%20setTimeout(function%20()%20%7B%20URL.revokeObjectURL(a.href)%3B%20%7D%2C%2030000)%3B%0A%20%20%20%20%20%20%20%20note.textContent%20%3D%20'%EC%A0%80%EC%9E%A5%ED%96%88%EC%8A%B5%EB%8B%88%EB%8B%A4%20%E2%80%94%20'%20%2B%20name%3B%0A%20%20%20%20%7D%3B%0A%20%20%20%20copyBtn.onclick%20%3D%20function%20()%20%7B%0A%20%20%20%20%20%20%20%20var%20t%20%3D%20ta.value%3B%0A%20%20%20%20%20%20%20%20var%20fallback%20%3D%20function%20()%20%7B%20ta.focus()%3B%20ta.select()%3B%20note.textContent%20%3D%20'%EA%B8%80%EC%9D%84%20%EB%AA%A8%EB%91%90%20%EC%84%A0%ED%83%9D%ED%95%B4%20%EB%91%90%EC%97%88%EC%8A%B5%EB%8B%88%EB%8B%A4.%20Ctrl%2BC%20%EB%A1%9C%20%EB%B3%B5%EC%82%AC%ED%95%98%EC%84%B8%EC%9A%94.'%3B%20%7D%3B%0A%20%20%20%20%20%20%20%20try%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20navigator.clipboard.writeText(t).then(function%20()%20%7B%20note.textContent%20%3D%20'%EB%B3%B5%EC%82%AC%ED%96%88%EC%8A%B5%EB%8B%88%EB%8B%A4%20('%20%2B%20num(t.length)%20%2B%20'%EC%9E%90).'%3B%20%7D%2C%20fallback)%3B%0A%20%20%20%20%20%20%20%20%7D%20catch%20(e)%20%7B%20fallback()%3B%20%7D%0A%20%20%20%20%7D%3B%0A%20%20%20%20var%20tidyLab%20%3D%20el('label'%2C%20'grp')%3B%0A%20%20%20%20var%20tidyBox%20%3D%20el('input')%3B%0A%20%20%20%20tidyBox.type%20%3D%20'checkbox'%3B%0A%20%20%20%20tidyBox.checked%20%3D%20true%3B%0A%20%20%20%20tidyBox.onchange%20%3D%20function%20()%20%7B%20tidy%20%3D%20tidyBox.checked%3B%20changed()%3B%20%7D%3B%0A%20%20%20%20tidyLab.title%20%3D%20'%EC%9B%B9%3A%20%EC%A3%BC%EC%86%8C%EB%A7%8C%20%EC%9E%88%EB%8A%94%20%EC%A4%84%20%C2%B7%20%EB%B0%98%EB%B3%B5%20%EC%A4%84%20%EB%B9%BC%EA%B8%B0%20%2F%20%EC%9C%A0%ED%8A%9C%EB%B8%8C%3A%20%ED%95%9C%EC%9E%90%20%EB%9D%84%EC%96%B4%EC%93%B0%EA%B8%B0%20%EC%A7%80%EC%9A%B0%EA%B8%B0%20%C2%B7%20%EB%AC%B8%EB%8B%A8%20%EB%82%98%EB%88%84%EA%B8%B0%20%2F%20%EA%B8%80%3A%20%EC%9D%B8%EC%9A%A9%20%EB%B2%88%ED%98%B8%20%EB%B9%BC%EA%B8%B0%20%2F%20PDF%3A%20%EA%B7%B8%EB%8C%80%EB%A1%9C'%3B%0A%20%20%20%20tidyLab.appendChild(tidyBox)%3B%0A%20%20%20%20tidyLab.appendChild(document.createTextNode('%EC%A0%95%EB%A6%AC%ED%95%B4%EC%84%9C%20%EB%B0%9B%EA%B8%B0'))%3B%0A%20%20%20%20var%20modeSel%20%3D%20el('select')%3B%0A%20%20%20%20modeSel.setAttribute('aria-label'%2C%20'%EB%8B%B4%EC%9D%84%20%EB%82%B4%EC%9A%A9')%3B%0A%20%20%20%20MODES.forEach(function%20(k)%20%7B%0A%20%20%20%20%20%20%20%20var%20o%20%3D%20el('option'%2C%20''%2C%20MODE_LABEL%5Bk%5D)%3B%0A%20%20%20%20%20%20%20%20o.value%20%3D%20k%3B%0A%20%20%20%20%20%20%20%20modeSel.appendChild(o)%3B%0A%20%20%20%20%7D)%3B%0A%20%20%20%20modeSel.value%20%3D%20mode%3B%0A%20%20%20%20modeSel.onchange%20%3D%20function%20()%20%7B%20mode%20%3D%20modeSel.value%3B%20changed()%3B%20%7D%3B%0A%20%20%20%20row.appendChild(saveBtn)%3B%0A%20%20%20%20row.appendChild(copyBtn)%3B%0A%20%20%20%20row.appendChild(modeSel)%3B%0A%20%20%20%20row.appendChild(tidyLab)%3B%0A%20%20%20%20row.appendChild(sum)%3B%0A%20%20%20%20out.appendChild(row)%3B%0A%20%20%20%20out.appendChild(note)%3B%0A%20%20%20%20out.appendChild(ta)%3B%0A%20%20%20%20view%20%3D%20%7B%0A%20%20%20%20%20%20%20%20note%3A%20note%2C%0A%20%20%20%20%20%20%20%20redraw%3A%20function%20()%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20var%20picked%20%3D%20chosen()%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20ta.value%20%3D%20compose(when)%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20sum.textContent%20%3D%20'%EC%84%A0%ED%83%9D%20'%20%2B%20picked.length%20%2B%20'%EA%B0%9C%20%C2%B7%20%EA%B8%80%EC%9E%90%20'%20%2B%20num(charsOf(picked))%20%2B%20'%EC%9E%90'%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20saveBtn.disabled%20%3D%20copyBtn.disabled%20%3D%20!picked.length%3B%0A%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%7D%3B%0A%20%20%20%20view.redraw()%3B%0A%7D%0Aasync%20function%20main()%20%7B%0A%20%20%20%20nb%20%3D%20readNotebook(await%20rpc('rLM1Ne'%2C%20%5BNB%5D))%3B%0A%20%20%20%20nbLine.textContent%20%3D%20nb.title%20%2B%20'%20%C2%B7%20%EC%86%8C%EC%8A%A4%20'%20%2B%20nb.sources.length%20%2B%20'%EA%B0%9C'%3B%0A%20%20%20%20if%20(!nb.sources.length)%20%7B%0A%20%20%20%20%20%20%20%20msg.textContent%20%3D%20'%EC%9D%B4%20%EB%85%B8%ED%8A%B8%EB%B6%81%EC%97%90%EB%8A%94%20%EC%86%8C%EC%8A%A4%EA%B0%80%20%EC%97%86%EC%8A%B5%EB%8B%88%EB%8B%A4.'%3B%0A%20%20%20%20%20%20%20%20list.remove()%3B%0A%20%20%20%20%20%20%20%20return%3B%0A%20%20%20%20%7D%0A%20%20%20%20nb.sources.forEach(addRow)%3B%0A%20%20%20%20buildPick()%3B%0A%20%20%20%20var%20next%20%3D%200%3B%0A%20%20%20%20var%20gnext%20%3D%200%3B%0A%20%20%20%20showStatus()%3B%0A%20%20%20%20async%20function%20worker()%20%7B%0A%20%20%20%20%20%20%20%20while%20(next%20%3C%20nb.sources.length)%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20var%20s%20%3D%20nb.sources%5Bnext%2B%2B%5D%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20s.state%20%3D%20'load'%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20paint(s)%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20await%20loadOne(s)%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20bdone%20%2B%3D%201%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20paint(s)%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20showStatus()%3B%0A%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%7D%0A%20%20%20%20async%20function%20gworker()%20%7B%0A%20%20%20%20%20%20%20%20while%20(gnext%20%3C%20nb.sources.length)%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20var%20s%20%3D%20nb.sources%5Bgnext%2B%2B%5D%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20await%20loadGuide(s)%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20gdone%20%2B%3D%201%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20guideArrived()%3B%0A%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%7D%0A%20%20%20%20var%20ws%20%3D%20%5B%5D%3B%0A%20%20%20%20var%20gs%20%3D%20%5B%5D%3B%0A%20%20%20%20for%20(var%20k%20%3D%200%3B%20k%20%3C%20Math.min(WORKERS%2C%20nb.sources.length)%3B%20k%2B%2B)%20%7B%0A%20%20%20%20%20%20%20%20ws.push(worker())%3B%0A%20%20%20%20%20%20%20%20gs.push(gworker())%3B%0A%20%20%20%20%7D%0A%20%20%20%20await%20Promise.all(ws)%3B%0A%20%20%20%20finish()%3B%0A%20%20%20%20await%20Promise.all(gs)%3B%0A%7D%0Afunction%20showStatus()%20%7B%0A%20%20%20%20var%20n%20%3D%20nb.sources.length%3B%0A%20%20%20%20var%20gok%20%3D%20nb.sources.filter(function%20(s)%20%7B%20return%20s.gstate%20%3D%3D%3D%20'ok'%3B%20%7D).length%3B%0A%20%20%20%20var%20g%20%3D%20gdone%20%3C%20n%20%3F%20'%20%C2%B7%20%EC%86%8C%EC%8A%A4%20%EA%B0%80%EC%9D%B4%EB%93%9C%20'%20%2B%20gdone%20%2B%20'%2F'%20%2B%20n%20%2B%20'%20%EB%B0%9B%EB%8A%94%20%EC%A4%91'%20%3A%20'%20%C2%B7%20%EC%86%8C%EC%8A%A4%20%EA%B0%80%EC%9D%B4%EB%93%9C%20'%20%2B%20gok%20%2B%20'%EA%B0%9C'%3B%0A%20%20%20%20msg.textContent%20%3D%20(doneMsg%20%7C%7C%20n%20%2B%20'%EA%B0%9C%20%EC%A4%91%20'%20%2B%20bdone%20%2B%20'%EA%B0%9C%20%EB%B0%9B%EC%9D%8C%E2%80%A6')%20%2B%20g%3B%0A%7D%0Afunction%20guideArrived()%20%7B%0A%20%20%20%20showStatus()%3B%0A%20%20%20%20if%20(!view)%20return%3B%0A%20%20%20%20if%20(gdone%20%3E%3D%20nb.sources.length)%20%7B%0A%20%20%20%20%20%20%20%20clearTimeout(redrawTimer)%3B%0A%20%20%20%20%20%20%20%20redrawTimer%20%3D%200%3B%0A%20%20%20%20%20%20%20%20view.redraw()%3B%0A%20%20%20%20%20%20%20%20return%3B%0A%20%20%20%20%7D%0A%20%20%20%20if%20(!redrawTimer)%20redrawTimer%20%3D%20setTimeout(function%20()%20%7B%20redrawTimer%20%3D%200%3B%20view.redraw()%3B%20%7D%2C%20500)%3B%0A%7D%0Amain().catch(function%20(e)%20%7B%0A%20%20%20%20msg.textContent%20%3D%20'%EB%B0%9B%EC%A7%80%20%EB%AA%BB%ED%96%88%EC%8A%B5%EB%8B%88%EB%8B%A4%3A%20'%20%2B%20((e%20%26%26%20e.message)%20%7C%7C%20e)%20%2B%20'%20%E2%80%94%20%ED%8E%98%EC%9D%B4%EC%A7%80%EB%A5%BC%20%EC%83%88%EB%A1%9C%EA%B3%A0%EC%B9%A8%ED%95%9C%20%EB%92%A4%20%EB%8B%A4%EC%8B%9C%20%EB%88%8C%EB%9F%AC%20%EC%A3%BC%EC%84%B8%EC%9A%94.'%3B%0A%20%20%20%20msg.className%20%3D%20'msg%20bad'%3B%0A%7D)%3B%7D)()%3Bvoid%200%3B
+(function(){var NB_RE = /\/notebook\/([0-9a-f-]{36})/;
+var HOST_ID = 'nbt-host';
+var RPC_PATH = '/_/LabsTailwindUi/data/batchexecute';
+var WORKERS = 3;
+var old = document.getElementById(HOST_ID);
+if (old) old.remove();
+var host = document.createElement('div');
+host.id = HOST_ID;
+host.style.cssText = 'position:fixed;top:16px;right:16px;z-index:2147483647;';
+document.body.appendChild(host);
+var root = host.attachShadow({ mode: 'open' });
+function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+}
+var css = el('style');
+css.textContent = [
+    ':host{all:initial}',
+    '.panel{box-sizing:border-box;width:420px;max-width:calc(100vw - 32px);max-height:calc(100vh - 32px);overflow:auto;',
+    'background:#FFFFFF;color:#15191C;border:1px solid #E1E5E7;border-radius:8px;box-shadow:0 8px 24px rgba(21,25,28,.16);',
+    'font:14px/1.6 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;padding:16px;display:grid;gap:10px}',
+    '.head{display:flex;align-items:center;justify-content:space-between;gap:8px}',
+    '.ttl{font-size:15px;font-weight:700}',
+    'button{font:inherit;font-size:13px;line-height:1.4;padding:6px 12px;border-radius:6px;border:1px solid #E1E5E7;',
+    'background:#FFFFFF;color:#15191C;cursor:pointer;white-space:nowrap}',
+    'button:hover{border-color:#8A939A}',
+    'button.go{background:#059669;border-color:#059669;color:#FFFFFF;font-weight:600}',
+    'button:disabled{opacity:.45;cursor:default}',
+    'button:focus-visible{outline:2px solid #059669;outline-offset:2px}',
+    'input[type=checkbox]{flex:none;width:14px;height:14px;margin:0;accent-color:#059669;cursor:pointer}',
+    '.nb{margin:0;font-weight:600;word-break:keep-all}',
+    '.msg{margin:0;color:#48515A}',
+    '.msg.bad{color:#B42318}',
+    '.list{margin:0;list-style:none;display:grid;gap:2px;max-height:220px;overflow:auto;border:1px solid #E1E5E7;border-radius:6px;padding:6px 8px}',
+    '.list li{display:flex;gap:8px;align-items:center;font-size:12.5px;min-width:0}',
+    '.it{display:flex;gap:6px;align-items:center;flex:1;min-width:0;cursor:pointer}',
+    '.list li.off .t{color:#8A939A}',
+    '.list li.off .ic{opacity:.5}',
+    '.ic{flex:none;display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;color:#6F7880}',
+    '.ic svg{display:block}',
+    '.st{flex:none;width:4.6em;font-weight:600;color:#6F7880}',
+    '.st.ok{color:#047857}.st.fail{color:#B42318}.st.load{color:#5146C9}',
+    '.t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+    '.pick{display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center}',
+    '.grp{display:inline-flex;gap:6px;align-items:center;font-size:13px;color:#48515A;cursor:pointer}',
+    '.out{display:grid;gap:8px}',
+    'textarea{box-sizing:border-box;width:100%;height:180px;resize:vertical;font:12px/1.5 ui-monospace,Consolas,monospace;',
+    'border:1px solid #E1E5E7;border-radius:6px;padding:8px;color:#15191C;background:#F4F6F6}',
+    '.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}',
+    'select{font:inherit;font-size:13px;line-height:1.4;padding:5px 8px;border-radius:6px;border:1px solid #E1E5E7;background:#FFFFFF;color:#15191C;cursor:pointer}',
+    'select:focus-visible{outline:2px solid #059669;outline-offset:2px}',
+    '.sum{font-size:12.5px;color:#48515A}',
+    '.note{margin:0;font-size:12.5px;color:#48515A}'
+].join('');
+root.appendChild(css);
+var panel = el('div', 'panel');
+root.appendChild(panel);
+var head = el('div', 'head');
+head.appendChild(el('strong', 'ttl', '노트북 전사 받기'));
+var closeBtn = el('button', '', '닫기');
+closeBtn.type = 'button';
+closeBtn.onclick = function () { host.remove(); };
+head.appendChild(closeBtn);
+var nbLine = el('p', 'nb', '');
+var msg = el('p', 'msg', '노트북 정보를 읽는 중…');
+var list = el('ol', 'list');
+var pick = el('div', 'pick');
+var out = el('div', 'out');
+panel.appendChild(head);
+panel.appendChild(nbLine);
+panel.appendChild(msg);
+panel.appendChild(list);
+panel.appendChild(out);
+var m = location.pathname.match(NB_RE);
+var W = window.WIZ_global_data || {};
+if (!m || !W.SNlM0e) {
+    msg.textContent = '노트북 화면(notebook.google.com/notebook/…)에서 눌러 주세요. 그 화면인데도 이 글이 보이면 새로고침한 뒤 다시 눌러 주세요.';
+    msg.className = 'msg bad';
+    list.remove();
+    return;
+}
+var NB = m[1];
+var reqSeq = 100000 + Math.floor(Math.random() * 800000);
+var AUTHUSER = new URLSearchParams(location.search).get('authuser') || (/^\d{1,2}$/.test(String(W.QrtxK)) ? String(W.QrtxK) : '');
+async function rpc(id, args) {
+    reqSeq += 1;
+    var params = {
+        rpcids: id,
+        'source-path': '/notebook/' + NB,
+        bl: W.cfb2h || '',
+        'f.sid': W.FdrFJe || '',
+        hl: document.documentElement.lang || 'ko',
+        _reqid: String(reqSeq),
+        rt: 'c'
+    };
+    if (AUTHUSER) params.authuser = AUTHUSER;
+    var qs = new URLSearchParams(params);
+    var body = new URLSearchParams({ 'f.req': JSON.stringify([[[id, JSON.stringify(args), null, 'generic']]]), at: W.SNlM0e });
+    var res = await fetch(RPC_PATH + '?' + qs.toString(), {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8', 'X-Same-Domain': '1' },
+        body: body
+    });
+    var text = await res.text();
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    var lines = text.split('\n');
+    for (var i = 0; i < lines.length; i++) {
+        if (lines[i].indexOf('[[') !== 0) continue;
+        var arr;
+        try { arr = JSON.parse(lines[i]); } catch (e) { continue; }
+        for (var j = 0; j < arr.length; j++) {
+            var it = arr[j];
+            if (it && it[0] === 'wrb.fr' && it[1] === id) {
+                if (!it[2]) throw new Error('빈 응답');
+                return JSON.parse(it[2]);
+            }
+        }
+    }
+    throw new Error('응답을 읽지 못함');
+}
+function findUrl(x, depth) {
+    if (typeof x === 'string') return /^https?:\/\//.test(x) ? x : '';
+    if (!Array.isArray(x) || depth > 3) return '';
+    for (var i = 0; i < x.length; i++) {
+        var u = findUrl(x[i], depth + 1);
+        if (u) return u;
+    }
+    return '';
+}
+function readNotebook(data) {
+    var top = (data && data[0]) || [];
+    var raw = Array.isArray(top[1]) ? top[1] : [];
+    var sources = [];
+    raw.forEach(function (s) {
+        var id = s && s[0] && s[0][0];
+        if (!id) return;
+        var meta = Array.isArray(s[2]) ? s[2] : [];
+        var yt = Array.isArray(meta[5]) && typeof meta[5][0] === 'string' && /youtu/.test(meta[5][0]) ? meta[5] : null;
+        var url = yt ? yt[0] : findUrl(meta, 0);
+        var kind = yt ? 'yt' : meta[4] === 3 ? 'pdf' : url ? 'web' : 'doc';
+        sources.push({
+            id: id,
+            title: s[1] || '(제목 없음)',
+            url: url,
+            channel: yt ? (yt[2] || '') : '',
+            kind: kind,
+            group: kind === 'yt' || kind === 'web' ? kind : 'file',
+            sel: true,
+            text: '',
+            clean: '',
+            guide: null,
+            gstate: 'wait',
+            state: 'wait',
+            err: ''
+        });
+    });
+    return { title: top[0] || '제목 없는 노트북', sources: sources };
+}
+function collect(x, acc) {
+    if (typeof x === 'string') acc.push(x);
+    else if (Array.isArray(x)) for (var i = 0; i < x.length; i++) collect(x[i], acc);
+    return acc;
+}
+function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+var TIDY = (function () {
+    var LINK_ONLY = /^(?:(?:https?:\/\/|mailto:|tel:)\S*|javascript:.*)$/i;
+    var CITE_ONLY = /^\d{1,3}(?:(?:\s*,\s+|\s*[-–]\s*)\d{1,3})*$/;
+    var CJK_GAP = /([぀-ヿ㐀-鿿]) (?=[぀-ヿ㐀-鿿])/g;
+    var LO = 400;
+    var HI = 600;
+    function paras(t) {
+        return t.split(/\n{2,}/).map(function (p) { return p.trim(); }).filter(Boolean);
+    }
+    function web(t) {
+        var seen = new Set();
+        return paras(t).filter(function (p) {
+            if (LINK_ONLY.test(p) || seen.has(p)) return false;
+            seen.add(p);
+            return true;
+        }).join('\n\n');
+    }
+    function lastEnd(s, re) {
+        var at = -1;
+        var m;
+        while ((m = re.exec(s))) at = m.index + m[0].length;
+        return at;
+    }
+    function cutAt(s) {
+        var w = s.slice(LO, HI);
+        var at = lastEnd(w, /[.!?。！？]["'”’」』)]*\s/g);
+        if (at < 0) at = lastEnd(w, /(?:니다|어요|아요|에요|예요|세요|네요|군요|죠|까요)\s/g);
+        if (at < 0) at = lastEnd(w, /[다요]\s/g);
+        if (at < 0) at = lastEnd(w, /\s/g);
+        return at < 0 ? HI : LO + at;
+    }
+    function yt(t) {
+        var s = t.replace(CJK_GAP, '$1').replace(/\s+/g, ' ').trim();
+        var out = [];
+        while (s.length > HI) {
+            var at = cutAt(s);
+            out.push(s.slice(0, at).trim());
+            s = s.slice(at).trim();
+        }
+        if (s) out.push(s);
+        return out.join('\n\n');
+    }
+    function doc(t) {
+        var out = [];
+        var cut = false;
+        paras(t).forEach(function (p) {
+            if (CITE_ONLY.test(p)) { cut = true; return; }
+            if (cut && out.length && /^[.,!?;:)\]」』’”]/.test(p)) out[out.length - 1] += p;
+            else out.push(p);
+            cut = false;
+        });
+        return out.join('\n\n');
+    }
+    return {
+        text: function (kind, t) {
+            var r = kind === 'web' ? web(t) : kind === 'yt' ? yt(t) : kind === 'doc' ? doc(t) : t;
+            return r || t;
+        }
+    };
+})();
+async function loadOne(s) {
+    var args = [[s.id], [2], [2, null, [1], [1, null, null, null, null, null, null, null, null, null, [1, 3]]]];
+    for (var attempt = 0; attempt < 2; attempt++) {
+        try {
+            var d = await rpc('hizoJc', args);
+            s.text = collect(d && d[3], []).join('\n\n').trim();
+            s.clean = s.text ? TIDY.text(s.kind, s.text) : '';
+            s.state = s.text ? 'ok' : 'empty';
+            s.err = '';
+            return;
+        } catch (e) {
+            s.err = (e && e.message) || String(e);
+            if (attempt === 0) await wait(1500);
+        }
+    }
+    s.state = 'fail';
+}
+async function loadGuide(s) {
+    for (var attempt = 0; attempt < 2; attempt++) {
+        try {
+            var d = await rpc('tr032e', [[[[s.id]]]]);
+            var g = d && d[0] && d[0][0];
+            s.guide = {
+                summary: g && Array.isArray(g[1]) && typeof g[1][0] === 'string' ? g[1][0].trim() : '',
+                topics: g && Array.isArray(g[2]) && Array.isArray(g[2][0]) ? g[2][0].filter(function (x) { return typeof x === 'string'; }) : []
+            };
+            s.gstate = s.guide.summary || s.guide.topics.length ? 'ok' : 'empty';
+            return;
+        } catch (e) {
+            if (attempt === 0) await wait(1500);
+        }
+    }
+    s.gstate = 'fail';
+}
+var LABEL ={ wait: '대기', load: '받는 중', ok: '완료', empty: '본문 없음', fail: '실패' };
+var SVG_NS = 'http://www.w3.org/2000/svg';
+var LINE = { fill: 'none', stroke: 'currentColor', 'stroke-width': '1.75', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' };
+var ICONS = {
+    yt: { label: '유튜브', box: '0 0 28.57 20', w: 16, h: 12, parts: [
+        ['path', { fill: '#FF0000', d: 'M27.9727 3.12324C27.6435 1.89323 26.6768 0.926623 25.4468 0.597366C23.2197 2.24288e-07 14.285 0 14.285 0C14.285 0 5.35042 2.24288e-07 3.12323 0.597366C1.89323 0.926623 0.926623 1.89323 0.597366 3.12324C2.24288e-07 5.35042 0 10 0 10C0 10 2.24288e-07 14.6496 0.597366 16.8768C0.926623 18.1068 1.89323 19.0734 3.12323 19.4026C5.35042 20 14.285 20 14.285 20C14.285 20 23.2197 20 25.4468 19.4026C26.6768 19.0734 27.6435 18.1068 27.9727 16.8768C28.5701 14.6496 28.5701 10 28.5701 10C28.5701 10 28.5677 5.35042 27.9727 3.12324Z' }],
+        ['path', { fill: '#FFFFFF', d: 'M11.4253 14.2854L18.8477 10.0004L11.4253 5.71533V14.2854Z' }]
+    ] },
+    pdf: { label: 'PDF', box: '0 0 512 512', w: 16, h: 16, parts: [
+        ['path', { fill: '#E2E5E7', d: 'M128,0c-17.6,0-32,14.4-32,32v448c0,17.6,14.4,32,32,32h320c17.6,0,32-14.4,32-32V128L352,0H128z' }],
+        ['path', { fill: '#B0B7BD', d: 'M384,128h96L352,0v96C352,113.6,366.4,128,384,128z' }],
+        ['polygon', { fill: '#CAD1D8', points: '480,224 384,128 480,128' }],
+        ['path', { fill: '#F15642', d: 'M416,416c0,8.8-7.2,16-16,16H48c-8.8,0-16-7.2-16-16V256c0-8.8,7.2-16,16-16h352c8.8,0,16,7.2,16,16V416z' }],
+        ['path', { fill: '#FFFFFF', d: 'M101.744,303.152c0-4.224,3.328-8.832,8.688-8.832h29.552c16.64,0,31.616,11.136,31.616,32.48c0,20.224-14.976,31.488-31.616,31.488h-21.36v16.896c0,5.632-3.584,8.816-8.192,8.816c-4.224,0-8.688-3.184-8.688-8.816V303.152z M118.624,310.432v31.872h21.36c8.576,0,15.36-7.568,15.36-15.504c0-8.944-6.784-16.368-15.36-16.368H118.624z' }],
+        ['path', { fill: '#FFFFFF', d: 'M196.656,384c-4.224,0-8.832-2.304-8.832-7.92v-72.672c0-4.592,4.608-7.936,8.832-7.936h29.296c58.464,0,57.184,88.528,1.152,88.528H196.656z M204.72,311.088V368.4h21.232c34.544,0,36.08-57.312,0-57.312H204.72z' }],
+        ['path', { fill: '#FFFFFF', d: 'M303.872,312.112v20.336h32.624c4.608,0,9.216,4.608,9.216,9.072c0,4.224-4.608,7.68-9.216,7.68h-32.624v26.864c0,4.48-3.184,7.92-7.664,7.92c-5.632,0-9.072-3.44-9.072-7.92v-72.672c0-4.592,3.456-7.936,9.072-7.936h44.912c5.632,0,8.96,3.344,8.96,7.936c0,4.096-3.328,8.704-8.96,8.704h-37.248V312.112z' }],
+        ['path', { fill: '#CAD1D8', d: 'M400,432H96v16h304c8.8,0,16-7.2,16-16v-16C416,424.8,408.8,432,400,432z' }]
+    ] },
+    web: { label: '웹사이트', box: '0 0 24 24', w: 16, h: 16, line: true, parts: [
+        ['circle', { cx: '12', cy: '12', r: '10' }],
+        ['path', { d: 'M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20' }],
+        ['path', { d: 'M2 12h20' }]
+    ] },
+    doc: { label: '글', box: '0 0 24 24', w: 16, h: 16, line: true, parts: [
+        ['path', { d: 'M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z' }],
+        ['path', { d: 'M14 2v5a1 1 0 0 0 1 1h5' }],
+        ['path', { d: 'M10 9H8' }],
+        ['path', { d: 'M16 13H8' }],
+        ['path', { d: 'M16 17H8' }]
+    ] }
+};
+function svgEl(tag, attrs) {
+    var e = document.createElementNS(SVG_NS, tag);
+    Object.keys(attrs).forEach(function (k) { e.setAttribute(k, attrs[k]); });
+    return e;
+}
+function icon(kind) {
+    var ic = ICONS[kind] || ICONS.doc;
+    var svg = svgEl('svg', { viewBox: ic.box, width: String(ic.w), height: String(ic.h), 'aria-hidden': 'true', focusable: 'false' });
+    if (ic.line) Object.keys(LINE).forEach(function (k) { svg.setAttribute(k, LINE[k]); });
+    ic.parts.forEach(function (p) { svg.appendChild(svgEl(p[0], p[1])); });
+    var box = el('span', 'ic');
+    box.title = ic.label;
+    box.setAttribute('role', 'img');
+    box.setAttribute('aria-label', ic.label);
+    box.appendChild(svg);
+    return box;
+}
+var GROUPS = [['yt', '유튜브'], ['web', '웹사이트'], ['file', '파일']];
+var nb = null;
+var view = null;
+var tidy = true;
+var MODES = ['both', 'body', 'guide'];
+var MODE_LABEL = { both: '본문 + 소스 가이드', body: '본문만', guide: '소스 가이드만' };
+var mode = 'both';
+var bdone = 0;
+var gdone = 0;
+var doneMsg = '';
+var redrawTimer = 0;
+var groupBoxes = [];
+var allBtn = el('button', '', '모두 해제');
+allBtn.type = 'button';
+function addRow(s) {
+    var li = el('li');
+    s.st = el('span', 'st', LABEL.wait);
+    var lab = el('label', 'it');
+    s.cb = el('input');
+    s.cb.type = 'checkbox';
+    s.cb.onchange = function () { s.sel = s.cb.checked; changed(); };
+    lab.appendChild(s.cb);
+    lab.appendChild(icon(s.kind));
+    lab.appendChild(el('span', 't', s.title));
+    li.title = s.title;
+    li.appendChild(s.st);
+    li.appendChild(lab);
+    list.appendChild(li);
+    s.li = li;
+}
+function buildPick() {
+    allBtn.onclick = function () {
+        var on = !nb.sources.every(function (s) { return s.sel; });
+        nb.sources.forEach(function (s) { s.sel = on; });
+        changed();
+    };
+    pick.appendChild(allBtn);
+    GROUPS.forEach(function (g) {
+        var members = nb.sources.filter(function (s) { return s.group === g[0]; });
+        if (!members.length || members.length === nb.sources.length) return;
+        var lab = el('label', 'grp');
+        var cb = el('input');
+        cb.type = 'checkbox';
+        cb.onchange = function () {
+            var on = !members.every(function (s) { return s.sel; });
+            members.forEach(function (s) { s.sel = on; });
+            changed();
+        };
+        lab.appendChild(cb);
+        lab.appendChild(document.createTextNode(g[1] + ' ' + members.length + '개'));
+        pick.appendChild(lab);
+        groupBoxes.push({ cb: cb, members: members });
+    });
+    panel.insertBefore(pick, out);
+    sync();
+}
+function sync() {
+    var n = 0;
+    nb.sources.forEach(function (s) {
+        s.cb.checked = s.sel;
+        s.li.className = s.sel ? '' : 'off';
+        if (s.sel) n += 1;
+    });
+    allBtn.textContent = n === nb.sources.length ? '모두 해제' : '모두 선택';
+    groupBoxes.forEach(function (g) {
+        var k = g.members.filter(function (s) { return s.sel; }).length;
+        g.cb.checked = k === g.members.length;
+        g.cb.indeterminate = k > 0 && k < g.members.length;
+    });
+    if (view) view.redraw();
+}
+function changed() {
+    if (view) view.note.textContent = '';
+    sync();
+}
+function paint(s) {
+    s.st.textContent = LABEL[s.state] || s.state;
+    s.st.className = 'st ' + s.state;
+    if (s.state === 'fail' && s.err) s.li.title = s.title + ' — ' + s.err;
+}
+function pad(n) { return (n < 10 ? '0' : '') + n; }
+function stamp(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+function num(n) { return n.toLocaleString('ko-KR'); }
+function chosen() { return nb.sources.filter(function (s) { return s.sel && s.state === 'ok'; }); }
+function bodyOf(s) { return tidy ? s.clean : s.text; }
+function guideOf(s) {
+    if (s.gstate === 'ok') {
+        var g = [s.guide.summary];
+        if (s.guide.topics.length) g.push('', '- 핵심 주제: ' + s.guide.topics.join(' · '));
+        return g.join('\n').trim();
+    }
+    if (s.gstate === 'empty') return '(소스 가이드 없음)';
+    if (s.gstate === 'fail') return '(소스 가이드를 받지 못했습니다)';
+    return '(소스 가이드를 받는 중입니다 — 다 받은 뒤 다시 저장하세요)';
+}
+function charsOf(list) {
+    return list.reduce(function (a, s) {
+        return a + (mode !== 'guide' ? bodyOf(s).length : 0) + (mode !== 'body' ? guideOf(s).length : 0);
+    }, 0);
+}
+var TIDY_NOTE = '켬 — 웹은 주소 · 반복 줄을 빼고, 유튜브는 문단을 나누고, 글은 인용 번호를 뺐습니다(PDF 는 그대로)';
+function compose(when) {
+    var picked = chosen();
+    var L = ['# ' + nb.title, '', '- 받은 날: ' + stamp(when), '- 소스: ' + picked.length + '개 · 글자 ' + num(charsOf(picked)) + '자', '- 담은 것: ' + MODE_LABEL[mode]];
+    if (mode !== 'guide') L.push('- 정리: ' + (tidy ? TIDY_NOTE : '끔 — 노트북이 준 글 그대로'));
+    L.push('- 노트북: ' + location.origin + '/notebook/' + NB + (AUTHUSER && AUTHUSER !== '0' ? '?authuser=' + AUTHUSER : ''), '');
+    picked.forEach(function (s, i) {
+        var t = bodyOf(s);
+        L.push('---', '', '## ' + (i + 1) + '. ' + s.title, '');
+        L.push('- 종류: ' + (ICONS[s.kind] || ICONS.doc).label);
+        if (s.channel) L.push('- 채널: ' + s.channel);
+        if (s.url) L.push('- 주소: ' + s.url);
+        L.push((mode === 'guide' ? '- 본문 글자(담지 않음): ' : '- 글자: ') + num(t.length) + '자', '');
+        if (mode !== 'body') L.push('### 소스 가이드', '', guideOf(s), '');
+        if (mode === 'both') L.push('### 본문', '');
+        if (mode !== 'guide') L.push(t, '');
+    });
+    var missed = nb.sources.filter(function (s) { return s.sel && s.state !== 'ok'; });
+    if (missed.length) {
+        L.push('---', '', '## 받지 못한 소스', '');
+        missed.forEach(function (s) { L.push('- ' + s.title + ' — ' + (s.state === 'empty' ? '본문 없음' : (s.err || '실패'))); });
+        L.push('');
+    }
+    return L.join('\n');
+}
+function fileName(title, when) {
+    var safe = String(title).replace(/[\\/:*?"<>|\r\n\t]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60) || '노트북';
+    return safe + '_전사_' + when.getFullYear() + pad(when.getMonth() + 1) + pad(when.getDate()) + '.md';
+}
+function finish() {
+    var when = new Date();
+    var ok = nb.sources.filter(function (s) { return s.state === 'ok'; });
+    var bad = nb.sources.length - ok.length;
+    var total = ok.reduce(function (a, s) { return a + s.text.length; }, 0);
+    doneMsg = nb.sources.length + '개 중 ' + ok.length + '개 받음 · 글자 ' + num(total) + '자' + (bad ? ' · 받지 못한 소스 ' + bad + '개(목록에 표시)' : '');
+    msg.className = bad ? 'msg bad' : 'msg';
+    showStatus();
+    var ta = el('textarea');
+    ta.readOnly = true;
+    ta.setAttribute('aria-label', '받은 글');
+    var row = el('div', 'row');
+    var saveBtn = el('button', 'go', '파일로 저장');
+    saveBtn.type = 'button';
+    var copyBtn = el('button', '', '복사');
+    copyBtn.type = 'button';
+    var sum = el('span', 'sum', '');
+    var note = el('p', 'note', '');
+    saveBtn.onclick = function () {
+        var name = fileName(nb.title, when);
+        var blob = new Blob([ta.value], { type: 'text/markdown;charset=utf-8' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = name;
+        root.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 30000);
+        note.textContent = '저장했습니다 — ' + name;
+    };
+    copyBtn.onclick = function () {
+        var t = ta.value;
+        var fallback = function () { ta.focus(); ta.select(); note.textContent = '글을 모두 선택해 두었습니다. Ctrl+C 로 복사하세요.'; };
+        try {
+            navigator.clipboard.writeText(t).then(function () { note.textContent = '복사했습니다 (' + num(t.length) + '자).'; }, fallback);
+        } catch (e) { fallback(); }
+    };
+    var tidyLab = el('label', 'grp');
+    var tidyBox = el('input');
+    tidyBox.type = 'checkbox';
+    tidyBox.checked = true;
+    tidyBox.onchange = function () { tidy = tidyBox.checked; changed(); };
+    tidyLab.title = '웹: 주소만 있는 줄 · 반복 줄 빼기 / 유튜브: 한자 띄어쓰기 지우기 · 문단 나누기 / 글: 인용 번호 빼기 / PDF: 그대로';
+    tidyLab.appendChild(tidyBox);
+    tidyLab.appendChild(document.createTextNode('정리해서 받기'));
+    var modeSel = el('select');
+    modeSel.setAttribute('aria-label', '담을 내용');
+    MODES.forEach(function (k) {
+        var o = el('option', '', MODE_LABEL[k]);
+        o.value = k;
+        modeSel.appendChild(o);
+    });
+    modeSel.value = mode;
+    modeSel.onchange = function () { mode = modeSel.value; changed(); };
+    row.appendChild(saveBtn);
+    row.appendChild(copyBtn);
+    row.appendChild(modeSel);
+    row.appendChild(tidyLab);
+    row.appendChild(sum);
+    out.appendChild(row);
+    out.appendChild(note);
+    out.appendChild(ta);
+    view = {
+        note: note,
+        redraw: function () {
+            var picked = chosen();
+            ta.value = compose(when);
+            sum.textContent = '선택 ' + picked.length + '개 · 글자 ' + num(charsOf(picked)) + '자';
+            saveBtn.disabled = copyBtn.disabled = !picked.length;
+        }
+    };
+    view.redraw();
+}
+async function main() {
+    nb = readNotebook(await rpc('rLM1Ne', [NB]));
+    nbLine.textContent = nb.title + ' · 소스 ' + nb.sources.length + '개';
+    if (!nb.sources.length) {
+        msg.textContent = '이 노트북에는 소스가 없습니다.';
+        list.remove();
+        return;
+    }
+    nb.sources.forEach(addRow);
+    buildPick();
+    var next = 0;
+    var gnext = 0;
+    showStatus();
+    async function worker() {
+        while (next < nb.sources.length) {
+            var s = nb.sources[next++];
+            s.state = 'load';
+            paint(s);
+            await loadOne(s);
+            bdone += 1;
+            paint(s);
+            showStatus();
+        }
+    }
+    async function gworker() {
+        while (gnext < nb.sources.length) {
+            var s = nb.sources[gnext++];
+            await loadGuide(s);
+            gdone += 1;
+            guideArrived();
+        }
+    }
+    var ws = [];
+    var gs = [];
+    for (var k = 0; k < Math.min(WORKERS, nb.sources.length); k++) {
+        ws.push(worker());
+        gs.push(gworker());
+    }
+    await Promise.all(ws);
+    finish();
+    await Promise.all(gs);
+}
+function showStatus() {
+    var n = nb.sources.length;
+    var gok = nb.sources.filter(function (s) { return s.gstate === 'ok'; }).length;
+    var g = gdone < n ? ' · 소스 가이드 ' + gdone + '/' + n + ' 받는 중' : ' · 소스 가이드 ' + gok + '개';
+    msg.textContent = (doneMsg || n + '개 중 ' + bdone + '개 받음…') + g;
+}
+function guideArrived() {
+    showStatus();
+    if (!view) return;
+    if (gdone >= nb.sources.length) {
+        clearTimeout(redrawTimer);
+        redrawTimer = 0;
+        view.redraw();
+        return;
+    }
+    if (!redrawTimer) redrawTimer = setTimeout(function () { redrawTimer = 0; view.redraw(); }, 500);
+}
+main().catch(function (e) {
+    msg.textContent = '받지 못했습니다: ' + ((e && e.message) || e) + ' — 페이지를 새로고침한 뒤 다시 눌러 주세요.';
+    msg.className = 'msg bad';
+});})();void 0;
